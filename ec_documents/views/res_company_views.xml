@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- All the values the printed documents take from the company sit on
+         their own page, so they are easy to find. Adding them next to the
+         phone number did not show up reliably on this database. -->
+    <record id="view_company_form_ec" model="ir.ui.view">
+        <field name="name">res.company.form.ec.documents</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Printed Documents" name="ec_documents">
+                    <group>
+                        <group string="Letterhead and contact">
+                            <field name="x_ec_fax" placeholder="+49 (0)40 1234 5671"/>
+                            <field name="x_ec_sales_contact" placeholder="Sales Manager"/>
+                            <field name="x_ec_sales_phone"
+                                   placeholder="Empty: the company phone is printed"/>
+                            <field name="x_ec_sales_email" placeholder="sales@northwind-demo.de"/>
+                            <field name="x_ec_tax_label" placeholder="VAT or GST"/>
+                            <field name="x_ec_tax_rate" placeholder="19, 18, 5 ..."/>
+                        </group>
+                        <group string="Footer bank details">
+                            <field name="x_ec_bank_name" placeholder="Demo Bank AG"/>
+                            <field name="x_ec_iban" placeholder="DE00000000000000000000"/>
+                            <field name="x_ec_swift" placeholder="DEMODEHHXXX"/>
+                            <field name="x_ec_account_nr" placeholder="0000000000"/>
+                        </group>
+                    </group>
+                    <separator string="Letterhead layout"/>
+                    <!-- These drive the printed letterhead and footer. A
+                         company that leaves them empty prints the original
+                         Northwind layout. -->
+                    <group>
+                        <group>
+                            <field name="x_ec_logo_side"
+                                   placeholder="left (empty) or right"/>
+                            <field name="x_ec_logo_mm" placeholder="12"/>
+                            <field name="x_ec_accent" placeholder="#002060"/>
+                            <field name="x_ec_rule_color"
+                                   placeholder="Empty: the accent colour is used"/>
+                            <field name="x_ec_head_split" placeholder="58.4"/>
+                        </group>
+                        <group>
+                            <field name="x_ec_head_block"/>
+                            <field name="x_ec_head_rule"/>
+                            <field name="x_ec_head_rule_mm"
+                                   placeholder="Empty: halfway down the logo"/>
+                            <field name="x_ec_foot_no_rule"/>
+                            <field name="x_ec_foot_rule_full"/>
+                            <field name="x_ec_foot_widths" placeholder="38,22,29"/>
+                            <field name="x_ec_foot_indent" placeholder="10"/>
+                            <field name="x_ec_foot_pt" placeholder="8"/>
+                        </group>
+                    </group>
+                    <separator string="Text next to the logo"/>
+                    <field name="x_ec_head_text" nolabel="1"
+                           placeholder="Granite Materials Co.&#10;124 Main Boulevard&#10;Lahore 54000, Pakistan"/>
+
+                    <separator string="Footer columns"/>
+                    <div class="text-muted mb-2">
+                        Up to four columns, printed side by side. Every line is
+                        printed exactly as typed. Wrap a line in ** ** to print
+                        it bold, or in ## ## to print it bold in the colour
+                        above. Leave all four empty to keep the original
+                        Northwind footer.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="x_ec_foot_1" nolabel="1"
+                                   placeholder="##GRANITE MATERIALS COMPANY##&#10;124 Main Boulevard, Lahore 54000&#10;Cell: +92-300-000-0000&#10;Tel.: +92-42-3700 0000"/>
+                            <field name="x_ec_foot_3" nolabel="1"
+                                   placeholder="Demo Bank Limited&#10;IBAN:  PK00 DEMO 0000 0000 0000&#10;Swift:  DEMOPKKAA"/>
+                        </group>
+                        <group>
+                            <field name="x_ec_foot_2" nolabel="1"
+                                   placeholder="NTN: 0000000-0&#10;info@granite-demo.pk&#10;##www.granite-demo.pk##"/>
+                            <field name="x_ec_foot_4" nolabel="1"
+                                   placeholder="A fourth column, if the letterhead has one"/>
+                        </group>
+                    </group>
+
+                    <separator string="Strip at the very bottom of the page"/>
+                    <!-- an image printed full width under the footer, for a
+                         letterhead that ends with a coloured bar -->
+                    <field name="x_ec_foot_img" widget="image" nolabel="1"
+                           options="{'size': [700, 40]}"/>
+
+                    <separator string="Purchase order: billing address"/>
+                    <field name="x_ec_billing_address" nolabel="1"
+                           placeholder="NORTHWIND INDUSTRIAL GMBH&#10;Hafenstrasse 48&#10;20457, Hamburg&#10;Deutschland"/>
+                    <separator string="Purchase order: documents required (default)"/>
+                    <field name="x_ec_po_docs" nolabel="1"
+                           placeholder="One per line. Empty: the standard list is printed."/>
+                    <separator string="Purchase order: shipping instructions (default)"/>
+                    <field name="x_ec_po_shipping" nolabel="1"
+                           placeholder="One per line. Empty: the standard list is printed."/>
+                    <separator string="Purchase order: warranty (default)"/>
+                    <field name="x_ec_po_warranty" nolabel="1"
+                           placeholder="Empty: the standard warranty text is printed."/>
+
+                    <!-- outside the group, so the text box gets the full width -->
+                    <separator string="Proforma invoice: default bank details"/>
+                    <field name="x_ec_bank_details" nolabel="1"
+                           placeholder="Bank:     HypoVereinsbank&#10;Title:    Northwind Industrial GmbH&#10;A/C Nr.:  30449587&#10;IBAN:     DE70200300000030449587&#10;Swift:    HYVEDEMM300"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

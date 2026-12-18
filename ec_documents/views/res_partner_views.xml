@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Fax on the contact form, right under the phone numbers. It prints
+         under the address on the quotation and purchase order. -->
+    <record id="view_partner_form_ec_fax" model="ir.ui.view">
+        <field name="name">res.partner.form.ec.documents</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <!-- after website: "mobile" appears more than once in this form,
+                 so the field could land in a part that is not shown -->
+            <xpath expr="//field[@name='website']" position="after">
+                <field name="x_ec_fax"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

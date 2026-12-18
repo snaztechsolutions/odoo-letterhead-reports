@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Margins taken directly from Template - Quotation.docx:
+            top    1932 dxa = 34.1 mm  (see note below)
+            left   1298 dxa = 22.9 mm
+            right  1127 dxa = 19.9 mm
+            footer  733 dxa = 12.9 mm from the bottom edge
+        The running header is empty in this build - the letterhead is printed
+        as the first block of the body - so the top margin only needs normal
+        breathing room rather than space for a letterhead band. 12 mm puts the
+        logo where the printed template has it.
+    -->
+    <record id="paperformat_ec_a4" model="report.paperformat">
+        <field name="name">Northwind A4</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <!-- 26 instead of 22: the footer band has to hold four lines of text
+             and, for a company that has one, the coloured strip that finishes
+             the page. -->
+        <field name="margin_bottom">26</field>
+        <!-- 16 mm each side instead of the 21.5 of the .docx: the same
+             empty band on both sides, only narrower, so the tables and the
+             letterhead block get more room. -->
+        <field name="margin_left">16</field>
+        <field name="margin_right">16</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+</odoo>

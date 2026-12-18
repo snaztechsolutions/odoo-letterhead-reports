@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form_ec" model="ir.ui.view">
+        <field name="name">purchase.order.form.ec.documents</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='partner_ref']" position="after">
+                <field name="x_ec_ref_date"/>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="x_ec_attn"/>
+                <field name="x_ec_ref_nr"
+                       placeholder="Empty: the order number is printed"/>
+            </xpath>
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="x_ec_project"/>
+                <field name="x_ec_contact_name"/>
+                <field name="x_ec_contact_phone"
+                       placeholder="Empty: the company default is printed"/>
+                <field name="x_ec_contact_email"/>
+                <field name="x_ec_delivery_terms"
+                       placeholder="e.g. FCA Hamburg. Empty: the Incoterm is printed"/>
+            </xpath>
+
+            <!-- Everything that is printed as free text sits on its own page,
+                 each field empty by default: empty means the company default,
+                 and if that is empty too, the standard wording. -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Printed Document" name="ec_printed">
+                    <!-- Full width, one box under the other: inside a two-column
+                         group the text boxes were too narrow to type an address
+                         comfortably. Press Enter for a new line; every line is
+                         printed exactly as typed. -->
+                    <separator string="Billing address"/>
+                    <field name="x_ec_billing_address" nolabel="1"
+                           placeholder="Empty: the company default is printed"/>
+                    <separator string="Delivery address"/>
+                    <field name="x_ec_delivery_address" nolabel="1"
+                           placeholder="Attn: ...&#10;Company&#10;Street, City&#10;Tel: ...&#10;Email: ..."/>
+                    <separator string="Documents required"/>
+                    <field name="x_ec_docs_required" nolabel="1"
+                           placeholder="One per line. Empty: the standard list is printed."/>
+                    <separator string="Shipping instructions"/>
+                    <field name="x_ec_shipping_instructions" nolabel="1"
+                           placeholder="One per line. Empty: the standard list is printed."/>
+                    <separator string="Warranty"/>
+                    <field name="x_ec_warranty" nolabel="1"
+                           placeholder="Empty: the standard warranty text is printed."/>
+                    <separator string="Shipping marks"/>
+                    <field name="x_ec_shipping_marks" nolabel="1"
+                           placeholder="Empty: company name and the document's Ref Nr. are printed."/>
+                </page>
+            </xpath>
+            <xpath expr="//field[@name='notes']" position="before">
+                <field name="x_ec_intro"
+                       placeholder="Printed above the item table"/>
+                <field name="x_ec_comments"
+                       placeholder="Printed below the terms"/>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Delivery Time, Packing and Price Term come from aw_purchase_custom.
+         priority 99: applied after the view that adds them, so the fields are
+         there to be changed. -->
+    <record id="purchase_order_form_ec_editable" model="ir.ui.view">
+        <field name="name">purchase.order.form.ec.documents.editable</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+
+            <!-- The order number is Odoo's own readonly title. Opened here so
+                 it can be typed, exactly as on the quotation. It stays
+                 unique, so an existing number is refused on save. -->
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+
+            <!-- aw_purchase_custom calls this field Price Term -->
+            <xpath expr="//field[@name='price_term_id']" position="attributes">
+                <attribute name="string">Validity</attribute>
+                <attribute name="options">{}</attribute>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

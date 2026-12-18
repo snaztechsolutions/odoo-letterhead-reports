@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        ====================================================================
+        Order Confirmation and Proforma Invoice
+        ====================================================================
+        Both are printed from the same sale order as the quotation and use
+        the same layout. The only difference is ec_kind, which the wrappers
+        below set before calling the shared document template.
+    -->
+
+    <record id="action_report_ec_orderconfirm" model="ir.actions.report">
+        <field name="name">Order Confirmation (Letterhead)</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ec_documents.report_ec_orderconfirm</field>
+        <field name="report_file">ec_documents.report_ec_orderconfirm</field>
+        <field name="print_report_name">'Order Confirmation - %s' % (object.rfq_reference or object.name)</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="ec_documents.paperformat_ec_a4"/>
+    </record>
+
+    <record id="action_report_ec_proforma" model="ir.actions.report">
+        <field name="name">Proforma Invoice (Letterhead)</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ec_documents.report_ec_proforma</field>
+        <field name="report_file">ec_documents.report_ec_proforma</field>
+        <field name="print_report_name">'Proforma Invoice - %s' % (object.rfq_reference or object.name)</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="ec_documents.paperformat_ec_a4"/>
+    </record>
+
+    <template id="report_ec_orderconfirm">
+        <t t-call="web.html_container">
+            <t t-set="ec_kind" t-value="'oc'"/>
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="ec_documents.report_ec_saleorder_document"/>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_ec_proforma">
+        <t t-call="web.html_container">
+            <t t-set="ec_kind" t-value="'proforma'"/>
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="ec_documents.report_ec_saleorder_document"/>
+            </t>
+        </t>
+    </template>
+
+</odoo>

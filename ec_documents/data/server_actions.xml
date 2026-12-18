@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Delivery note: most of its header is the same as the customer
+         invoice of the same order. This copies those values over so they do
+         not have to be typed twice. Only empty fields are filled, so
+         anything already typed on the transfer is kept; run it again after
+         the invoice changes and the still-empty fields are filled again. -->
+    <record id="action_picking_from_invoice" model="ir.actions.server">
+        <field name="name">Fetch from Invoice</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">
+for pick in records:
+    inv = env['account.move']
+    # the invoice of the sale order this transfer came from
+    if 'sale_id' in pick._fields and pick.sale_id:
+        invs = pick.sale_id.invoice_ids.filtered(lambda m: m.move_type == 'out_invoice' and m.state != 'cancel')
+        if invs:
+            inv = invs.sorted(key=lambda m: m.id)[-1]
+    # otherwise an invoice whose source document is the same
+    if not inv and pick.origin:
+        inv = env['account.move'].search([('move_type', '=', 'out_invoice'), ('invoice_origin', '=', pick.origin)], limit=1)
+    if not inv:
+        pick.message_post(body="No customer invoice found for this transfer, so nothing was copied. Please type the printed fields by hand.")
+        continue
+    pick.write({
+        'x_ec_file_nr': pick.x_ec_file_nr or inv.x_ec_file_nr,
+        'x_ec_po_nr': pick.x_ec_po_nr or inv.x_ec_po_nr,
+        'x_ec_po_date': pick.x_ec_po_date or inv.x_ec_po_date,
+        'x_ec_customer_nr': pick.x_ec_customer_nr or inv.x_ec_customer_nr,
+        'x_ec_attn': pick.x_ec_attn or inv.x_ec_attn,
+        'x_ec_ship_address': pick.x_ec_ship_address or inv.x_ec_ship_address,
+        'x_ec_contact_name': pick.x_ec_contact_name or inv.x_ec_contact_name,
+        'x_ec_contact_email': pick.x_ec_contact_email or inv.x_ec_contact_email,
+        'x_ec_delivery_terms': pick.x_ec_delivery_terms or inv.x_ec_delivery_terms,
+        'x_ec_intro': pick.x_ec_intro or inv.x_ec_intro,
+    })
+    pick.message_post(body="Printed document fields copied from invoice %s." % (inv.name or ''))
+        </field>
+    </record>
+
+</odoo>

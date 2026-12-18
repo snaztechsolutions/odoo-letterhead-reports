@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        ====================================================================
+        One-click setup for the four new companies
+        ====================================================================
+        Every letterhead value is a field on res.company, and typing them by
+        hand on five screens is slow and easy to get wrong. This action fills
+        them all - logo, layout, colours, footer columns, tax and the printed
+        contact - from the values measured off the supplied templates.
+
+        Run it from Settings -> Users & Companies -> Companies: select the
+        companies (or all of them) and pick "Set up letterheads" in the gear
+        / Actions menu. It matches companies by name, writes only the
+        companies it recognises, and can be run again at any time; re-running
+        simply restores these values.
+    -->
+
+    <record id="img_helios_logo" model="ir.attachment">
+        <field name="name">ec_logo_helios</field>
+        <field name="datas" type="base64" file="ec_documents/static/img/helios_logo.png"/>
+    </record>
+    <record id="img_zenith_logo" model="ir.attachment">
+        <field name="name">ec_logo_zenith</field>
+        <field name="datas" type="base64" file="ec_documents/static/img/zenith_logo.png"/>
+    </record>
+    <record id="img_granite_logo" model="ir.attachment">
+        <field name="name">ec_logo_cpc</field>
+        <field name="datas" type="base64" file="ec_documents/static/img/granite_logo.png"/>
+    </record>
+    <record id="img_vertex_logo" model="ir.attachment">
+        <field name="name">ec_logo_enco</field>
+        <field name="datas" type="base64" file="ec_documents/static/img/vertex_logo.png"/>
+    </record>
+    <record id="img_helios_strip" model="ir.attachment">
+        <field name="name">ec_strip_helios</field>
+        <field name="datas" type="base64" file="ec_documents/static/img/helios_strip.png"/>
+    </record>
+
+    <record id="action_setup_letterheads" model="ir.actions.server">
+        <field name="name">Set up letterheads</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="binding_model_id" ref="base.model_res_company"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">
+setup = [
+    ('helios', {
+        'logo': 'ec_logo_helios',
+        'strip': 'ec_strip_helios',
+        'x_ec_logo_side': 'right',
+        'x_ec_logo_mm': '13',
+        'x_ec_head_split': '45',
+        'x_ec_accent': '#255794',
+        'x_ec_rule_color': '#7F7F7F',
+        'x_ec_head_rule': True,
+        'x_ec_head_rule_mm': '9',
+        'x_ec_head_block': False,
+        'x_ec_head_text': False,
+        'x_ec_foot_no_rule': False,
+        'x_ec_foot_rule_full': False,
+        'x_ec_foot_widths': '45,44',
+        'x_ec_foot_indent': '10',
+        'x_ec_foot_pt': '9',
+        'x_ec_foot_1': '**HELIOS ASSOCIATES**\n48-B Main Boulevard, Lahore 54000\nCell: +92-300-000-0000\nTel.: +92-42-3700 0000',
+        'x_ec_foot_2': 'NTN: 0000000-0\ninfo@helios-demo.pk\n##www.helios-demo.pk##',
+        'x_ec_foot_3': False,
+        'x_ec_foot_4': False,
+        'x_ec_tax_label': 'GST',
+        'x_ec_tax_rate': '18',
+        'x_ec_sales_contact': 'Sales Manager',
+        'x_ec_sales_phone': '92-300-0000000',
+        'x_ec_sales_email': 'sales@helios-demo.pk',
+        'x_ec_fax': False,
+    }),
+    ('zenith', {
+        'logo': 'ec_logo_zenith',
+        'strip': False,
+        'x_ec_logo_side': 'right',
+        'x_ec_logo_mm': '13',
+        'x_ec_head_split': False,
+        'x_ec_accent': '#1F3864',
+        'x_ec_rule_color': False,
+        'x_ec_head_rule': False,
+        'x_ec_head_rule_mm': False,
+        'x_ec_head_block': False,
+        'x_ec_head_text': 'ZENITH FZ-LLC\nIndustrial Solutions',
+        'x_ec_foot_no_rule': True,
+        'x_ec_foot_rule_full': False,
+        'x_ec_foot_widths': '46,24,19',
+        'x_ec_foot_indent': '8',
+        'x_ec_foot_pt': '9',
+        'x_ec_foot_1': '**ZENITH FZ LLC**\nCompass Building, Office 4821\nAl Hamra Industrial Zone-FZ\nRas Al Khaimah, United Arab Emirates',
+        'x_ec_foot_2': 'Cell.:  +971-50-000 0000\nemail: info@zenith-demo.ae\nweb:   www.zenith-demo.ae',
+        'x_ec_foot_3': 'Reg.:  0000000\nTRN:  100000000000000',
+        'x_ec_foot_4': False,
+        'x_ec_tax_label': 'VAT',
+        'x_ec_tax_rate': '5',
+        'x_ec_sales_contact': 'Sales manager',
+        'x_ec_sales_phone': '971-50-0000000',
+        'x_ec_sales_email': 'sales@zenith-demo.ae',
+        'x_ec_fax': False,
+    }),
+    ('granite', {
+        'logo': 'ec_logo_cpc',
+        'strip': False,
+        'x_ec_logo_side': False,
+        'x_ec_logo_mm': '18',
+        'x_ec_head_split': False,
+        'x_ec_accent': '#008F00',
+        'x_ec_rule_color': '#008F00',
+        'x_ec_head_rule': False,
+        'x_ec_head_rule_mm': False,
+        'x_ec_head_block': False,
+        'x_ec_head_text': False,
+        'x_ec_foot_no_rule': False,
+        'x_ec_foot_rule_full': True,
+        'x_ec_foot_widths': '45,24,20',
+        'x_ec_foot_indent': '10',
+        'x_ec_foot_pt': '9',
+        'x_ec_foot_1': '##GRANITE MATERIALS COMPANY##\n124 Main Boulevard, Lahore 54000\nCell: +92-300-000-0000\nTel.: +92-42-3700 0000',
+        'x_ec_foot_2': 'NTN: 0000000-0\ninfo@granite-demo.pk\n##www.granite-demo.pk##',
+        'x_ec_foot_3': 'Demo Bank Limited\nIBAN:  PK00 DEMO 0000 0000 0000\nSwift:  DEMOPKKAA',
+        'x_ec_foot_4': False,
+        'x_ec_tax_label': 'GST',
+        'x_ec_tax_rate': '18',
+        'x_ec_sales_contact': 'Sales manager',
+        'x_ec_sales_phone': '92-300-0000000',
+        'x_ec_sales_email': 'sales@granite-demo.pk',
+        'x_ec_fax': False,
+    }),
+    ('vertex', {
+        'logo': 'ec_logo_enco',
+        'strip': False,
+        'x_ec_logo_side': False,
+        'x_ec_logo_mm': '18',
+        'x_ec_head_split': False,
+        'x_ec_accent': '#008F00',
+        'x_ec_rule_color': '#59B659',
+        'x_ec_head_rule': False,
+        'x_ec_head_rule_mm': False,
+        'x_ec_head_block': False,
+        'x_ec_head_text': False,
+        'x_ec_foot_no_rule': False,
+        'x_ec_foot_rule_full': True,
+        'x_ec_foot_widths': '45,24,20',
+        'x_ec_foot_indent': '10',
+        'x_ec_foot_pt': '9',
+        'x_ec_foot_1': '##VERTEX##\n124 Main Boulevard, Lahore 54000\nCell: +92-300-000-0000\nTel.: +92-42-3700 0000',
+        'x_ec_foot_2': 'NTN: 0000000-0\ninfo@vertex-demo.pk\n##www.vertex-demo.pk##',
+        'x_ec_foot_3': 'Demo Bank Limited\nIBAN:  PK00 DEMO 0000 0000 0000\nSwift:  DEMOPKKAX',
+        'x_ec_foot_4': False,
+        'x_ec_tax_label': 'GST',
+        'x_ec_tax_rate': '18',
+        'x_ec_sales_contact': 'Sales Manager',
+        'x_ec_sales_phone': '92-300-0000000',
+        'x_ec_sales_email': 'projects@vertex-demo.pk',
+        'x_ec_fax': False,
+    }),
+]
+
+done = []
+for key, vals in setup:
+    company = env['res.company'].sudo().search([('name', 'ilike', key)], limit=1)
+    if not company:
+        continue
+    values = {}
+    for field, value in vals.items():
+        if field not in ('logo', 'strip'):
+            values[field] = value
+    att = env['ir.attachment'].sudo().search([('name', '=', vals['logo'])], limit=1)
+    if att:
+        values['logo'] = att.datas
+    if vals['strip']:
+        att2 = env['ir.attachment'].sudo().search([('name', '=', vals['strip'])], limit=1)
+        if att2:
+            values['x_ec_foot_img'] = att2.datas
+    else:
+        values['x_ec_foot_img'] = False
+    company.sudo().write(values)
+    done.append(company.name)
+
+log('Letterheads set up for: %s' % (', '.join(done) or 'no matching company'))
+        </field>
+    </record>
+
+</odoo>

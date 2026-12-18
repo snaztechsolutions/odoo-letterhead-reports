@@ -1,0 +1,1123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        ====================================================================
+        Northwind shared layout - revision 3 (XML-only build)
+        ====================================================================
+        Geometry taken from Template - Quotation.docx:
+
+            page            A4, 210 x 297 mm
+            margins         top 34, left 23, right 20, bottom 24 mm
+            content width   167 mm
+            font            Arial, 9 pt body, 16 pt title, 7 pt footer
+
+        Two things this layout has to work around on this database:
+
+        1. Odoo extracts the .header, .article and .footer divs and renders
+           each as its own HTML document, so the stylesheet is repeated
+           inside all three. Anything outside them is discarded.
+
+        2. Other installed modules (DIN 5008, aw_odoo_debrand) style every
+           table in a report. The reset below strips borders from everything
+           and the Northwind borders are then re-applied with higher
+           specificity, so the document looks the same regardless.
+
+        3. wkhtmltopdf draws a running header or a repeated thead on top of
+           the content on page two. The layout therefore paginates the lines
+           itself and prints the letterhead at the top of every sheet in the
+           normal body flow, with a hard page break between sheets.
+    -->
+    <template id="ec_styles">
+        <style type="text/css">
+            /* ---------- reset ------------------------------------------ */
+            .ec-doc *,
+            .ec-doc table,
+            .ec-doc tr,
+            .ec-doc td,
+            .ec-doc th {
+                border: 0 none !important;
+                background: transparent;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+            .ec-doc a { text-decoration: none !important; color: inherit !important; }
+            .ec-doc p { margin: 0; }
+            .ec-doc img { border: 0 none !important; }
+
+            /* ---------- typography ------------------------------------- */
+            .ec-doc {
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 9pt;
+                color: #000000;
+                line-height: 1.25;
+            }
+            /* !important: this database has modules whose report CSS
+               paints body text in the Odoo brand colour, which came out as
+               a brown tint on the printed document. */
+            .ec-doc * {
+                font-family: Arial, Helvetica, sans-serif !important;
+                color: #000000 !important;
+            }
+
+            /* ---------- sheets ------------------------------------------
+               The layout paginates the document itself. Every sheet starts
+               with the letterhead in normal body flow, and every sheet after
+               the first begins with a hard page break. No running header and
+               no repeating thead are used, so nothing can be drawn on top of
+               anything else. */
+            .ec-sheet { width: 100%; }
+            .ec-break { page-break-before: always; }
+            .ec-head { margin-bottom: 6mm; }
+            .ec-items tr { page-break-inside: avoid; }
+
+            /* ---------- letterhead --------------------------------------
+               Laid out with a table, not floats or absolute positioning.
+               wkhtmltopdf's rendering engine is old: it does not reliably
+               contain floats with overflow, and absolutely positioned boxes
+               reserve no space at all, so both let the letterhead print over
+               the document title. A table row always grows to fit its cells,
+               which makes an overlap impossible. */
+            /* border-collapse: without it wkhtmltopdf adds 2px of spacing
+               around every cell, which pushed the right-hand block past the
+               edge of the item table and let the navy rule stick out. */
+            .ec-head { width: 100%; border-collapse: collapse; }
+            .ec-head td { vertical-align: top; }
+            /* the two halves split where the item table splits: Nr. 8.6% +
+               Item / Description 49.8% = 58.4%, so the right-hand block and
+               the navy rule start exactly on the Unit Price column. */
+            /* the default split; a company can move it with
+               x_ec_head_split, because the logos are not all the same
+               width (Helios Associates needs half the page) */
+            .ec-head td.ec-head-l { width: 58.4%; }
+            .ec-head td.ec-head-r { width: 41.6%; }
+            .ec-head-logo img { height: 12mm; }
+            /* ---------- per-company letterhead -------------------------
+               The companies in this database do not share one letterhead:
+               the logo sits left on some and right on others, some print
+               a line of text beside it, and the footer has two, three or
+               four columns. The pieces below are driven by the fields on
+               the company, so one layout serves them all. */
+            .ec-doc table.ec-head-id { width: auto; }
+            .ec-head-id td.lg { vertical-align: middle; }
+            .ec-head-id td.tx {
+                vertical-align: middle;
+                padding-left: 3mm !important;
+                font-size: 8pt;
+                white-space: pre-wrap;
+            }
+            /* font-size and line-height 0 on the wrapper: an inline image
+               sits on a text baseline, and the leading above it pushed the
+               logo down while the rule opposite kept its place, so the two
+               never met. The text under the logo sets its own size back. */
+            .ec-head-r-logo { text-align: right; font-size: 0; line-height: 0; }
+            .ec-head-id td.lg { font-size: 0; line-height: 0; }
+            .ec-head-r-logo .ec-head-txt {
+                font-size: 8pt;
+                line-height: 1.25;
+                white-space: pre-wrap;
+                margin-top: 1mm;
+            }
+            /* the rule Helios Associates prints opposite its logo; the
+               distance from the top is set per document, from the logo
+               height, so the rule meets the middle of the logo */
+            .ec-head-line { margin-top: 7mm; }
+            /* "table.ec-head-co" inside .ec-doc: must outrank the reset rule
+               ".ec-doc table", otherwise the navy line is wiped out */
+            /* 100% of the right half: the rule above the company address
+               runs from the Unit Price column to the edge of the table */
+            .ec-doc table.ec-head-co,
+            table.ec-head-co {
+                width: 100%;
+                border-top: 1.2pt solid #002060 !important;
+                padding-top: 1.2mm !important;
+                padding-bottom: 1.2mm !important;
+            }
+            .ec-head-co td { font-size: 8pt; vertical-align: top; }
+            /* gap between the navy line and the company text. Set on the
+               cells: wkhtmltopdf ignores padding on the table element. */
+            .ec-doc table.ec-head-co td { padding-top: 2mm !important; }
+            .ec-head-co td + td { padding-left: 3mm !important; }
+            .ec-head-co td div { white-space: nowrap; }
+            .ec-head-co .nm { font-weight: bold; }
+            .ec-head-co .k { display: inline-block; width: 10mm; }
+
+            /* ---------- top block of the body ---------------------------
+               Same reasoning as the header: a two-cell table, so the
+               customer address and the title block can never collide. */
+            .ec-top { width: 100%; border-collapse: collapse; }
+            .ec-top > tbody > tr > td { vertical-align: top; }
+            .ec-party { width: 58.4%; padding-top: 16mm !important; }
+            .ec-cxt { margin-top: 2mm; }
+            .ec-cxt .k { display: inline-block; width: 14mm; }
+            .ec-attn { margin-top: 9mm; }
+            .ec-doc table.ec-ship { width: 100%; margin-top: 5mm; }
+            .ec-doc table.ec-ship td.lbl {
+                font-weight: bold;
+                width: 34mm;
+                vertical-align: top;
+                white-space: nowrap;
+            }
+            .ec-doc table.ec-ship td.val { vertical-align: top; white-space: pre-wrap; }
+            .ec-cont .hdg { margin-bottom: 0.6mm; }
+
+            .ec-right { width: 41.6%; }
+            .ec-title { font-size: 16pt; margin-top: 6mm; margin-bottom: 3mm; }
+            .ec-meta { margin-bottom: 4mm; }
+            .ec-ref { margin-bottom: 8mm; }
+            .ec-meta .k, .ec-ref .k, .ec-cont .k {
+                display: inline-block;
+                width: 22mm;
+                white-space: nowrap;
+            }
+            /* same label width in both blocks so all values line up */
+            /* one width for all three blocks, so every value in the
+               right-hand column starts on the same vertical line */
+            .ec-meta .k, .ec-ref .k, .ec-cont .k { width: 24mm; }
+
+            /* ---------- intro ------------------------------------------- */
+            /* pre-wrap: the intro is a text field, so the line breaks typed
+               on the form are printed */
+            .ec-intro { margin: 1.5mm 0 3mm 0; white-space: pre-wrap; }
+            /* purchase documents: one blank line between the billing /
+               delivery address box and the intro line */
+            .ec-doc div.ec-intro.ec-after-addr { margin-top: 5mm; }
+
+            /* ---------- item table -------------------------------------- */
+            .ec-items { width: 100%; border-collapse: collapse; }
+            .ec-items th,
+            .ec-items td {
+                border: 0.8pt solid #000000 !important;
+                padding: 1.2mm 1.5mm;
+                vertical-align: top;
+            }
+            .ec-items tr.ec-hdr th {
+                background-color: #F2F2F2;
+                font-weight: bold;
+                text-align: center;
+                /* top, so "Quantity" sits on the same line as the first line
+                   of "Unit Price" and "Total Price" */
+                vertical-align: top;
+            }
+            /* descriptions can run long and carry line breaks */
+            .ec-items td { white-space: normal; word-wrap: break-word; }
+            .ec-items td.desc { white-space: pre-wrap; }
+            .ec-items td.num { text-align: center; }
+            .ec-items td.amt { text-align: right; }
+            /* aligned like the price columns beside it */
+            .ec-items td.qty { text-align: right; }
+            /* widths from the .docx grid: 824/4755/1441/1260/1260 of 9540 */
+            .ec-c1 { width: 8.6%; }
+            .ec-c2 { width: 49.8%; }
+            .ec-c3 { width: 15.1%; }
+            .ec-c4 { width: 13.2%; }
+            .ec-c5 { width: 13.2%; }
+            /* delivery note: no price columns, so description and quantity
+               share the width */
+            .ec-nop .ec-c2 { width: 70%; }
+            .ec-nop .ec-c4 { width: 21.4%; }
+            /* nothing to line up with, so the figure is centred */
+            .ec-nop td.qty { text-align: center; }
+
+            /* ---------- packing details (delivery note) ------------------ */
+            .ec-pack { width: 100%; border-collapse: collapse; }
+            .ec-pack th,
+            .ec-pack td {
+                border: 0.8pt solid #000000 !important;
+                padding: 1.2mm 1.5mm;
+                vertical-align: middle;
+                text-align: center;
+            }
+            .ec-pack th { background-color: #F2F2F2; font-weight: bold; }
+            .ec-pack td.tot { background-color: #F2F2F2; font-weight: bold; }
+            .ec-pack .p1 { width: 8%; }
+            .ec-pack .p2 { width: 22%; }
+            .ec-pack .p3 { width: 18%; }
+            .ec-pack .p4 { width: 22%; }
+            .ec-pack .p5 { width: 15%; }
+            .ec-pack .p6 { width: 15%; }
+            /* net weight is often unknown; without that column the rest
+               share its width */
+            .ec-pack-nonet .p2 { width: 26%; }
+            .ec-pack-nonet .p3 { width: 22%; }
+            .ec-pack-nonet .p4 { width: 26%; }
+            .ec-pack-nonet .p6 { width: 18%; }
+
+            /* ---------- totals ------------------------------------------ */
+            .ec-totals {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: -0.8pt;
+            }
+            .ec-totals td { padding: 1.2mm 1.5mm; }
+            .ec-totals td.gap { width: 58.4%; }
+            .ec-totals td.lbl {
+                width: 28.3%;
+                text-align: right;
+                border: 0.8pt solid #000000 !important;
+            }
+            .ec-totals td.val {
+                width: 13.2%;
+                text-align: right;
+                border: 0.8pt solid #000000 !important;
+            }
+            .ec-totals tr.sub td.lbl,
+            .ec-totals tr.sub td.val {
+                background-color: #F2F2F2;
+                font-weight: bold;
+            }
+            .ec-totals tr.grand td.lbl,
+            .ec-totals tr.grand td.val {
+                background-color: #F2F2F2;
+                font-weight: bold;
+            }
+
+            /* ---------- terms, comments, sign-off ----------------------- */
+            .ec-terms { margin-top: 8mm; }
+            .ec-terms .hd { font-weight: bold; margin-bottom: 2mm; }
+            .ec-terms .row { margin-bottom: 0.6mm; }
+            .ec-terms .dash { display: inline-block; width: 4mm; }
+            .ec-terms .lbl { display: inline-block; width: 34mm; }
+            /* same rows as blocks of their own, so the list can be broken
+               between two sheets */
+            .ec-doc div.ec-terms-hd {
+                margin-top: 8mm !important;
+                margin-bottom: 2mm !important;
+                font-weight: bold;
+            }
+            .ec-doc div.ec-terms-row { margin-bottom: 0.6mm !important; }
+            .ec-terms-row .dash { display: inline-block; width: 4mm; }
+            .ec-terms-row .lbl { display: inline-block; width: 34mm; }
+            /* billing / delivery address box */
+            .ec-doc table.ec-addr { width: 100%; margin-top: 5mm; border-collapse: collapse; }
+            .ec-doc table.ec-addr td {
+                border: 0.75pt solid #000 !important;
+                padding: 1.5mm 2mm !important;
+                width: 50%;
+                vertical-align: top;
+            }
+            .ec-doc table.ec-addr td.hd { background-color: #F2F2F2; font-weight: bold; }
+            .ec-doc table.ec-addr td.bx { white-space: pre-wrap; }
+
+            /* free-text sections of the purchase order. Headings and rows
+               are separate blocks so a long section can be broken between
+               sheets: the rows that do not fit continue on the next sheet. */
+            .ec-doc div.ec-sec-hd {
+                font-weight: bold;
+                margin-top: 6mm !important;
+                margin-bottom: 2mm !important;
+            }
+            .ec-doc div.ec-sec-row { padding-left: 8mm; margin-bottom: 0.6mm !important; }
+            .ec-doc div.ec-sec-row.txt { white-space: pre-wrap; }
+            .ec-sec-row .dot { display: inline-block; width: 5mm; }
+
+            /* free-text sections of the purchase order */
+            .ec-sec { margin-top: 6mm; }
+            .ec-sec .hd { font-weight: bold; margin-bottom: 2mm; }
+            .ec-sec .body { padding-left: 8mm; }
+            .ec-sec .body.txt { white-space: pre-wrap; }
+            .ec-sec .row { margin-bottom: 0.6mm; }
+            .ec-sec .dot { display: inline-block; width: 5mm; }
+
+            .ec-comments { margin-top: 10mm; white-space: pre-wrap; }
+            /* the Terms and Conditions fallback is HTML, so its own paragraphs
+               do the line breaking */
+            .ec-comments.ec-html { white-space: normal; }
+            .ec-comments.ec-html p { margin: 0 0 1mm 0 !important; }
+            .ec-bank { margin-top: 8mm; }
+            .ec-bank .hd { margin-bottom: 2mm; }
+            .ec-bank .row { margin-bottom: 0.6mm; }
+            .ec-bank .txt { white-space: pre-wrap; }
+            .ec-signoff { margin-top: 10mm; }
+
+            /* ---------- running footer ---------------------------------- */
+            .ec-foot {
+                width: 100%;
+                border-collapse: collapse;
+                border-top: 0.6pt solid #999999 !important;
+                color: #595959;
+            }
+            /* the type size is set on the table from the company's own
+               field, so these only carry the colour and the spacing */
+            .ec-foot * { color: #595959 !important; }
+            .ec-foot td {
+                vertical-align: top;
+                color: #595959 !important;
+                padding-top: 2.5mm !important;   /* keeps the rule off the text */
+            }
+            /* In per cent, so the footer follows the page width. The three
+               blocks are set so the gap after the address and the gap after
+               the register column come out the same (~16 mm): at 20/32/37
+               the address almost touched "Handelsregister:" while the bank
+               column sat far away. */
+            .ec-foot .c1 { width: 27%; }
+            .ec-foot .c2 { width: 30%; }
+            .ec-foot .c3 { width: 32%; }
+            .ec-foot .c4 { width: 11%; text-align: right; }
+            /* "Handelsregister:" is the longest key. The widths grew with
+               the type size: at 8pt the values were running into the keys. */
+            .ec-foot .k { display: inline-block; width: 25mm; }
+            .ec-foot .kb { display: inline-block; width: 14mm; }
+            .ec-foot td div { white-space: nowrap; }
+        </style>
+    </template>
+
+    <!--
+        ====================================================================
+        Letterhead - one template, every company
+        ====================================================================
+        Driven by the fields on res.company:
+
+            x_ec_logo_side   "right" puts the logo on the right-hand side
+            x_ec_logo_mm     its height in millimetres (default 12)
+            x_ec_head_text   lines printed beside the logo (under it when
+                             the logo is on the right)
+            x_ec_head_block  prints the company address block opposite the
+                             logo, under a coloured rule
+            x_ec_head_rule   prints a plain rule opposite the logo instead
+            x_ec_accent      colour of both rules (default navy)
+
+        A company with none of them filled prints the original Northwind
+        letterhead, so nothing changes for it.
+    -->
+    <template id="ec_logo_block">
+        <!-- logo on the left: the text, if any, sits beside it -->
+        <table t-if="not ec_logo_right" class="ec-head-id">
+            <tr>
+                <td class="lg">
+                    <span class="ec-head-logo">
+                        <img t-if="company.logo"
+                             t-att-src="image_data_uri(company.logo)"
+                             t-att-style="'height: ' + ec_logo_mm + 'mm;'"
+                             alt="Logo"/>
+                    </span>
+                </td>
+                <td class="tx" t-if="company.x_ec_head_text"
+                    t-out="company.x_ec_head_text"/>
+            </tr>
+        </table>
+        <!-- logo on the right: the text sits under it, right aligned -->
+        <div t-if="ec_logo_right" class="ec-head-r-logo">
+            <span class="ec-head-logo">
+                <img t-if="company.logo"
+                     t-att-src="image_data_uri(company.logo)"
+                     t-att-style="'height: ' + ec_logo_mm + 'mm;'"
+                     alt="Logo"/>
+            </span>
+            <div t-if="company.x_ec_head_text" class="ec-head-txt"
+                 t-out="company.x_ec_head_text"/>
+        </div>
+    </template>
+
+    <template id="ec_letterhead">
+            <t t-set="ec_accent" t-value="company.x_ec_accent or '#002060'"/>
+            <t t-set="ec_logo_mm" t-value="company.x_ec_logo_mm or '12'"/>
+            <t t-set="ec_logo_right" t-value="company.x_ec_logo_side == 'right'"/>
+            <!-- rules may be a different colour from the text accent:
+                 Helios Associates draws a grey rule but prints its web
+                 address in blue -->
+            <t t-set="ec_rule_c" t-value="company.x_ec_rule_color or ec_accent"/>
+            <t t-set="ec_split"
+               t-value="company.x_ec_head_split if company.x_ec_head_split else '58.4'"/>
+            <!-- a company that has never been configured keeps the original
+                 Northwind header: logo left, address block right -->
+            <t t-set="ec_head_block"
+               t-value="company.x_ec_head_block or not (company.x_ec_logo_side or company.x_ec_foot_1)"/>
+            <table class="ec-head">
+                <tr>
+                    <td class="ec-head-l" t-att-style="'width: ' + ec_split + '%;'">
+                        <t t-if="not ec_logo_right">
+                            <t t-call="ec_documents.ec_logo_block"/>
+                        </t>
+                        <!-- halfway down the logo, so the rule runs into
+                             the middle of it as on the printed letterhead -->
+                        <!-- The distance from the top is the company's own
+                             value, else halfway down the logo. It is padding
+                             on a wrapper, not a margin: a top margin inside
+                             a table cell collapsed away and the rule stayed
+                             at the very top of the page. The rule itself is
+                             a 1 px band rather than a border, which prints
+                             at any scale. -->
+                        <t t-set="ec_rule_mm"
+                           t-value="company.x_ec_head_rule_mm or str(round(float(ec_logo_mm) / 2.0, 1))"/>
+                        <div t-if="ec_logo_right and company.x_ec_head_rule"
+                             t-att-style="'padding-top: ' + ec_rule_mm + 'mm;'">
+                            <div t-att-style="'height: 1px; line-height: 1px; font-size: 0; background-color: ' + ec_rule_c + ';'"/>
+                        </div>
+                    </td>
+                    <td class="ec-head-r" t-att-style="'width: ' + str(round(100 - float(ec_split), 1)) + '%;'">
+                        <t t-if="ec_logo_right">
+                            <t t-call="ec_documents.ec_logo_block"/>
+                        </t>
+                        <table t-if="not ec_logo_right and ec_head_block" class="ec-head-co"
+                               t-att-style="'border-top: 1.2pt solid ' + ec_rule_c + ' !important;'">
+                            <tr>
+                                <td style="width: 36%;">
+                                    <div class="nm" t-out="company.name">Northwind Industrial GmbH</div>
+                                    <div t-out="company.street">Hafenstrasse 48</div>
+                                    <div>
+                                        <span t-out="company.zip">20457</span>
+                                        <span t-out="company.city">Hamburg</span>
+                                    </div>
+                                    <div t-out="company.country_id.name">Deutschland</div>
+                                </td>
+                                <td style="width: 64%;">
+                                    <div t-if="company.phone">
+                                        <span class="k">Tel.:</span><span t-out="company.phone"/>
+                                    </div>
+                                    <div t-if="company.x_ec_fax">
+                                        <span class="k">Fax:</span><span t-out="company.x_ec_fax"/>
+                                    </div>
+                                    <div t-if="company.email">
+                                        <span class="k">Email:</span><span t-out="company.email"/>
+                                    </div>
+                                    <div t-if="company.website">
+                                        <!-- scheme stripped so the address
+                                             fits on the same line as the key,
+                                             as it does in the printed
+                                             template -->
+                                        <span class="k">Web:</span><span
+                                            t-out="company.website.replace('https://', '').replace('http://', '').rstrip('/')"/>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+    </template>
+
+    <template id="ec_external_layout">
+
+        <!-- ============================ HEADER ============================
+             Deliberately empty. The letterhead is printed in the body at the
+             top of every sheet (see PAGINATION below). -->
+        <div class="header"/>
+
+        <!-- ============================= BODY ============================= -->
+        <div class="article"
+             t-att-data-oe-model="doc and doc._name"
+             t-att-data-oe-id="doc and doc.id"
+             t-att-data-oe-lang="doc and doc.env.context.get('lang')">
+            <t t-call="ec_documents.ec_styles"/>
+
+            <!-- ========================= PAGINATION ======================
+                 wkhtmltopdf cannot reliably repeat a header without drawing
+                 it over the content, so the pages are built here instead.
+                 Each line's height is estimated from its description (lines
+                 of text, wrapped at ec_wrap characters). Lines are added to a
+                 sheet until its budget is used, then a new sheet starts.
+                 Budgets are in the same estimated millimetres and are set
+                 conservatively, so wkhtmltopdf never has to break a sheet on
+                 its own.
+
+                 If a sheet ever still spills onto an extra page, raise
+                 ec_safety a little; if sheets look too empty, lower it. -->
+            <!-- All figures are millimetres on paper, measured from printed
+                 PDFs of this template: a one-line item row is 5.7 mm, every
+                 extra text line adds 3.7 mm, the letterhead with its gap is
+                 21 mm, the column-heading row 9.5 mm. The usable page height
+                 is 297 - 12 - 26 = 259 mm. ec_safety is kept free on every
+                 sheet so wkhtmltopdf never breaks a sheet by itself. -->
+            <t t-set="ec_wrap" t-value="58"/>
+            <t t-set="ec_safety" t-value="10"/>
+            <!-- ec_gap: space between the letterhead and the item table on
+                 sheets two onwards -->
+            <t t-set="ec_gap" t-value="8"/>
+            <!-- Calibrated against printed PDFs (revision 24.5). The earlier
+                 figures reserved far more room than the print actually uses,
+                 which left a wide empty band above the footer:
+                   ec_head  letterhead. 12 mm of logo; the 6 mm margin below
+                            it is on a table and wkhtmltopdf drops it.
+                   ec_line  one text line inside a table cell (item table,
+                            address box). Free-flowing text outside tables is
+                            looser and still counted at 3.8.
+                   ec_cell  top and bottom padding of a table row.
+                 If sheets now run into the footer, raise ec_safety by 3-5;
+                 if they still look empty, lower it. -->
+            <t t-set="ec_head"
+               t-value="max(13, float(company.x_ec_logo_mm or 12) + 1, 3.8 * len((company.x_ec_head_text or '').split('\n')) + 2)"/>
+            <t t-set="ec_line" t-value="3.45"/>
+            <t t-set="ec_cell" t-value="2.5"/>
+            <t t-set="ec_budget_page" t-value="259 - ec_head - 9.5 - ec_safety"/>
+            <t t-set="ec_budget_next" t-value="ec_budget_page - ec_gap"/>
+
+            <t t-set="ec_addr_n" t-value="len([x for x in [partner.parent_id, partner.name, partner.street, partner.street2, partner.city or partner.zip, partner.state_id, partner.country_id, partner.phone] if x])"/>
+            <t t-set="ec_cxt_n" t-value="len([x for x in [partner.phone, partner.mobile, partner.x_ec_fax, partner.email] if x])"/>
+            <t t-set="ec_ship_n" t-value="sum([max(1, -(-len(c) // 53)) for c in (ship_text or '').split('\n')]) if ship_text else 0"/>
+            <t t-set="ec_left" t-value="16 + 3.8 * (ec_addr_n + ec_cxt_n + ec_ship_n) + 2 + (13 if attn else 0) + (5 if ship_text else 0)"/>
+            <t t-set="ec_ref_n" t-value="len([x for x in [your_ref, your_ref_date, customer_nr] if x])"/>
+            <t t-set="ec_cont_n" t-value="len([x for x in [contact_name, contact_phone, company.x_ec_fax, contact_email] if x])"/>
+            <t t-set="ec_right" t-value="16 + 15.4 + (3.8 if file_nr else 0) + 4 + 3.8 * ec_ref_n + 4 + 3.8 * ec_cont_n + (3.8 if contact_title else 0)"/>
+            <t t-set="ec_intro_h" t-value="(3 + 3.8 * sum([max(1, -(-len(c) // 117)) for c in intro.split('\n')])) if intro else 0"/>
+            <!-- address box: heading row, one line per address line, plus
+                 the blank line before the intro -->
+            <t t-set="ec_addr_h" t-value="(11 + ec_line * max(len((billing_text or '').split('\n')), len((delivery_text or '').split('\n')))) if (billing_text or delivery_text) else 0"/>
+            <t t-set="ec_budget_first" t-value="ec_budget_page - max(ec_left, ec_right) - ec_intro_h - ec_addr_h"/>
+
+            <t t-set="ec_terms_n" t-value="len([t for t in (terms or []) if t[1]])"/>
+            <t t-set="ec_comment_n" t-value="sum([max(1, -(-len(c) // 117)) for c in (comments or '').split('\n')]) if comments else (((comments_html or '').count('&lt;/p&gt;') or 1) + len(comments_html or '') // 117 if comments_html else 0)"/>
+            <t t-set="ec_bank_n" t-value="sum([max(1, -(-len(c) // 117)) for c in (bank_text or '').split('\n')]) if bank_text else 0"/>
+            <t t-set="ec_tot_h" t-value="4 + 5.7 * (3 + (1 if discount_total else 0))"/>
+            <!-- everything below the item table is packed as blocks further
+                 down, so nothing has to be reserved for it here -->
+
+            <!-- An order line may be split over two sheets: its description
+                 is cut into printed lines, the sheet is filled to the end and
+                 the rest of the description continues at the top of the next
+                 sheet, under the letterhead and the column headings. The
+                 first part carries Nr., prices and quantity; the continued
+                 part carries the rest of the text only. A line is only
+                 started on a sheet when at least ec_min_lines of its text fit
+                 there, so no sheet ends with a lone first line.
+
+                 Each row is (Nr., order line, height, text, first part?,
+                 printed lines). -->
+            <t t-set="ec_min_lines" t-value="3"/>
+            <t t-set="ec_join" t-value="lambda ps: (ps[0][0] + ''.join([p[1] + p[0] for p in ps[1:]])) if ps else ''"/>
+            <t t-set="ec_vis" t-value="lambda ps: sum([p[2] for p in ps])"/>
+            <t t-set="sheets" t-value="[[]]"/>
+            <t t-set="ec_state" t-value="{'room': ec_budget_first}"/>
+            <t t-foreach="lines" t-as="ln">
+                <!-- cut the description into printed lines: every newline
+                     starts one, long lines are wrapped at ec_wrap characters
+                     between words. Each piece is (text, joiner, lines), the
+                     joiner being what separated it from the piece before. -->
+                <t t-set="ec_pcs" t-value="[]"/>
+                <!-- stock moves keep the printed description in
+                     description_picking, everything else in name -->
+                <t t-set="ec_dsc" t-value="(ln.description_picking or ln.name or '') if 'description_picking' in ln._fields else (ln.name or '')"/>
+                <t t-foreach="ec_dsc.split('\n')" t-as="ec_part">
+                    <t t-set="ec_w" t-value="{'cur': None, 'j': '\n'}"/>
+                    <t t-foreach="ec_part.split(' ')" t-as="ec_word">
+                        <t t-if="ec_w['cur'] is not None and len(ec_w['cur']) + 1 + len(ec_word) &gt; ec_wrap">
+                            <t t-set="ec_x" t-value="ec_pcs.append((ec_w['cur'], ec_w['j'], max(1, -(-len(ec_w['cur']) // ec_wrap))))"/>
+                            <t t-set="ec_x" t-value="ec_w.update({'cur': ec_word, 'j': ' '})"/>
+                        </t>
+                        <t t-else="">
+                            <t t-set="ec_x" t-value="ec_w.update({'cur': ec_word if ec_w['cur'] is None else ec_w['cur'] + ' ' + ec_word})"/>
+                        </t>
+                    </t>
+                    <t t-set="ec_x" t-value="ec_pcs.append((ec_w['cur'] or '', ec_w['j'], max(1, -(-len(ec_w['cur'] or '') // ec_wrap))))"/>
+                </t>
+
+                <!-- not even the first few lines fit: start on a new sheet -->
+                <t t-if="sheets[-1] and ec_cell + ec_line * ec_vis(ec_pcs) &gt; ec_state['room'] and ec_state['room'] &lt; ec_cell + ec_line * min(ec_min_lines, ec_vis(ec_pcs))">
+                    <t t-set="ec_x" t-value="sheets.append([])"/>
+                    <t t-set="ec_x" t-value="ec_state.update({'room': ec_budget_next})"/>
+                </t>
+
+                <t t-set="ec_cur" t-value="{'pcs': [], 'first': True}"/>
+                <t t-foreach="ec_pcs" t-as="ec_pc">
+                    <!-- sheet full: close this part of the row, continue on
+                         a new sheet -->
+                    <t t-if="ec_line * ec_pc[2] + (0 if ec_cur['pcs'] else ec_cell) &gt; ec_state['room'] and (ec_cur['pcs'] or sheets[-1])">
+                        <t t-if="ec_cur['pcs']">
+                            <t t-set="ec_x" t-value="sheets[-1].append((ln_index + 1, ln, ec_cell + ec_line * ec_vis(ec_cur['pcs']), ec_join(ec_cur['pcs']), ec_cur['first'], ec_cur['pcs']))"/>
+                            <t t-set="ec_x" t-value="ec_cur.update({'pcs': [], 'first': False})"/>
+                        </t>
+                        <t t-set="ec_x" t-value="sheets.append([])"/>
+                        <t t-set="ec_x" t-value="ec_state.update({'room': ec_budget_next})"/>
+                    </t>
+                    <t t-set="ec_x" t-value="ec_state.update({'room': ec_state['room'] - ec_line * ec_pc[2] - (0 if ec_cur['pcs'] else ec_cell)})"/>
+                    <t t-set="ec_x" t-value="ec_cur['pcs'].append(ec_pc)"/>
+                </t>
+                <t t-if="ec_cur['pcs']">
+                    <t t-set="ec_x" t-value="sheets[-1].append((ln_index + 1, ln, ec_cell + ec_line * ec_vis(ec_cur['pcs']), ec_join(ec_cur['pcs']), ec_cur['first'], ec_cur['pcs']))"/>
+                </t>
+            </t>
+            <!-- Totals and terms must not start a sheet on their own without
+                 any rows. They may use half of the safety margin; if they
+                 still do not fit, the last few lines of text move with them
+                 to a new sheet. When the last row is too short to split, the
+                 whole row moves instead (unless it is the only row). -->
+            <t t-set="ec_items_last" t-value="len(sheets) - 1"/>
+
+            <!-- Everything printed below the item table - totals, terms,
+                 comments, bank details, the free-text sections of the
+                 purchase order and the sign-off - is cut into blocks and
+                 flows on from where the items stopped. A block that does not
+                 fit continues on the next sheet under the letterhead, so no
+                 sheet is left half empty. Headings are never left alone at
+                 the foot of a sheet: a heading moves with the row that
+                 follows it.
+
+                 Each block is (kind, payload, style, height, height needed to
+                 start it). -->
+            <t t-set="ec_blocks" t-value="[]"/>
+            <t t-set="ec_sec_wrap" t-value="107"/>
+            <t t-if="ec_prices">
+                <t t-set="ec_x" t-value="ec_blocks.append(('tot', '', '', ec_tot_h, ec_tot_h))"/>
+            </t>
+
+            <!-- delivery note: packing details. The rows are cut into groups
+                 that fit a sheet; every group prints its own column
+                 headings, and the last one carries the TOTAL row. -->
+            <t t-if="packing_lines">
+                <t t-set="ec_pk_rows" t-value="[(i + 1, packing_lines[i]) for i in range(len(packing_lines))]"/>
+                <t t-set="ec_pk_max" t-value="max(3, int((ec_budget_next - 30) // 5.7))"/>
+                <t t-set="ec_x" t-value="ec_blocks.append(('pk_hd', packing_title, '', 9, 9 + 9.5 + 5.7))"/>
+                <t t-foreach="[ec_pk_rows[i:i + ec_pk_max] for i in range(0, len(ec_pk_rows), ec_pk_max)]" t-as="ec_g">
+                    <t t-set="ec_pk_h" t-value="9.5 + 5.7 * (len(ec_g) + (1 if ec_g_last else 0))"/>
+                    <t t-set="ec_x" t-value="ec_blocks.append(('pk', ec_g, 'last' if ec_g_last else '', ec_pk_h, 9.5 + 5.7 * 2))"/>
+                </t>
+            </t>
+
+            <t t-if="ec_terms_n">
+                <t t-set="ec_thd_h" t-value="13 if terms_title else 8"/>
+                <t t-set="ec_x" t-value="ec_blocks.append(('terms_hd', terms_title or '', '', ec_thd_h, ec_thd_h + 4.3))"/>
+                <t t-foreach="[t for t in terms if t[1]]" t-as="ec_t">
+                    <t t-set="ec_x" t-value="ec_blocks.append(('terms_row', ec_t, '', 4.3, 4.3))"/>
+                </t>
+            </t>
+
+            <t t-if="comments">
+                <t t-set="ec_x" t-value="ec_blocks.append(('cmt', comments, '', 10 + 3.8 * ec_comment_n, 10 + 3.8 * ec_comment_n))"/>
+            </t>
+            <t t-else="">
+                <t t-if="ec_comment_n">
+                    <t t-set="ec_x" t-value="ec_blocks.append(('cmt_html', '', '', 10 + 3.8 * ec_comment_n, 10 + 3.8 * ec_comment_n))"/>
+                </t>
+            </t>
+
+            <t t-if="bank_text">
+                <t t-set="ec_x" t-value="ec_blocks.append(('bank', bank_text, '', 10 + 4.3 * ec_bank_n, 10 + 4.3 * ec_bank_n))"/>
+            </t>
+
+            <!-- purchase order: documents required, shipping instructions,
+                 warranty, shipping marks -->
+            <t t-foreach="sections or []" t-as="sec">
+                <t t-if="sec[1]">
+                    <t t-set="ec_sl" t-value="[x for x in sec[1].split('\n') if x.strip()]"/>
+                    <t t-if="sec[2] == 'bullet'">
+                        <!-- one block per bullet, so the list can break -->
+                        <t t-set="ec_x" t-value="ec_blocks.append(('hd', sec[0], sec[2], 9, 9 + (4.3 * max(1, -(-len(ec_sl[0]) // ec_sec_wrap)) if ec_sl else 0)))"/>
+                        <t t-foreach="ec_sl" t-as="ec_row">
+                            <t t-set="ec_x" t-value="ec_blocks.append(('ln', ec_row, sec[2], 4.3 * max(1, -(-len(ec_row) // ec_sec_wrap)), 4.3 * max(1, -(-len(ec_row) // ec_sec_wrap))))"/>
+                        </t>
+                    </t>
+                    <t t-else="">
+                        <!-- plain text: one block, never broken in the middle,
+                             so wkhtmltopdf keeps its own line breaks -->
+                        <t t-set="ec_txt_h" t-value="4.3 * sum([max(1, -(-len(c) // ec_sec_wrap)) for c in ec_sl])"/>
+                        <t t-set="ec_x" t-value="ec_blocks.append(('hd', sec[0], sec[2], 9, 9 + ec_txt_h))"/>
+                        <t t-set="ec_x" t-value="ec_blocks.append(('ln', '\n'.join(ec_sl), sec[2], ec_txt_h, ec_txt_h))"/>
+                    </t>
+                </t>
+            </t>
+
+            <t t-set="ec_x" t-value="ec_blocks.append(('sign', '', '', 14, 14))"/>
+
+            <!-- ec_chunks[0] is printed on the last item sheet, right under
+                 the last row; every further chunk gets a sheet of its own. -->
+            <t t-set="ec_chunks" t-value="[[]]"/>
+            <t t-set="ec_sec_state" t-value="{'room': ec_state['room']}"/>
+            <t t-foreach="ec_blocks" t-as="ec_si">
+                <!-- the safety margin may be used here: it exists for the
+                     item table, and these blocks are estimated generously.
+                     Without it a sign-off a few millimetres too long pushed
+                     a whole sheet and left the one before it half empty. -->
+                <t t-if="ec_si[4] &gt; ec_sec_state['room'] + ec_safety and (ec_chunks[-1] or len(ec_chunks) == 1)">
+                    <t t-set="ec_x" t-value="ec_chunks.append([])"/>
+                    <t t-set="ec_x" t-value="ec_sec_state.update({'room': ec_budget_next})"/>
+                </t>
+                <t t-set="ec_x" t-value="ec_chunks[-1].append(ec_si)"/>
+                <t t-set="ec_x" t-value="ec_sec_state.update({'room': ec_sec_state['room'] - ec_si[3]})"/>
+            </t>
+            <t t-foreach="range(len(ec_chunks) - 1)" t-as="ec_extra">
+                <t t-set="ec_x" t-value="sheets.append([])"/>
+            </t>
+
+            <div class="ec-doc">
+                <t t-foreach="sheets" t-as="sheet">
+                    <div t-att-class="'ec-sheet' if sheet_first else 'ec-sheet ec-break'">
+                        <t t-call="ec_documents.ec_letterhead"/>
+                        <div t-if="not sheet_first" class="ec-gap" t-att-style="'height: ' + str(ec_gap) + 'mm;'"></div>
+                        <t t-if="sheet_first">
+                            <table class="ec-top">
+                                <tr>
+                                    <!-- customer, left -->
+                                    <td class="ec-party">
+                                        <div t-field="doc.partner_id"
+                                             t-options='{"widget": "contact",
+                                                         "fields": ["name", "address"],
+                                                         "no_marker": true}'/>
+                                        <!-- phone / fax / email under the address -->
+                                        <div class="ec-cxt">
+                                            <div t-if="partner.phone"><span class="k">Tel:</span><span t-out="partner.phone"/></div>
+                                            <div t-if="partner.mobile"><span class="k">Mobile:</span><span t-out="partner.mobile"/></div>
+                                            <div t-if="partner.x_ec_fax"><span class="k">Fax:</span><span t-out="partner.x_ec_fax"/></div>
+                                            <div t-if="partner.email"><span class="k">Email:</span><span t-out="partner.email"/></div>
+                                        </div>
+                                        <div class="ec-attn" t-if="attn">
+                                            Attn: <span t-out="attn"/>
+                                        </div>
+                                        <!-- free-text shipping address, printed only when
+                                             the document has one -->
+                                        <table class="ec-ship" t-if="ship_text">
+                                            <tr>
+                                                <td class="lbl">Shipping address:</td>
+                                                <td class="val" t-out="ship_text"/>
+                                            </tr>
+                                        </table>
+                                    </td>
+
+                                    <!-- title and meta, right -->
+                                    <td class="ec-right">
+                                        <div class="ec-title" t-out="doc_title">QUOTATION</div>
+
+                                        <div class="ec-meta">
+                                            <div><span class="k" t-out="doc_nr_label">Doc. Nr.:</span><span t-out="doc_number"/></div>
+                                            <div>
+                                                <span class="k">Date:</span><span t-out="doc_date"
+                                                      t-options='{"widget": "date", "format": "dd.MM.yyyy"}'/>
+                                            </div>
+                                            <div t-if="file_nr">
+                                                <span class="k" t-out="file_nr_label">Project:</span><span t-out="file_nr"/>
+                                            </div>
+                                            <div>
+                                                <span class="k">Total pg(s):</span><span t-out="str(len(sheets)).zfill(2)"/>
+                                            </div>
+                                        </div>
+
+                                        <div class="ec-ref">
+                                            <div t-if="your_ref">
+                                                <span class="k" t-out="ref_label">Your ref.:</span><span t-out="your_ref"/>
+                                            </div>
+                                            <div t-if="your_ref_date">
+                                                <span class="k" t-out="ref_date_label">Date:</span><span t-out="your_ref_date"
+                                                      t-options='{"widget": "date", "format": "dd.MM.yyyy"}'/>
+                                            </div>
+                                            <div t-if="customer_nr">
+                                                <span class="k" t-out="customer_nr_label">Customer Nr.:</span><span t-out="customer_nr"/>
+                                            </div>
+                                        </div>
+
+                                        <div class="ec-cont">
+                                            <div class="hdg" t-if="contact_title" t-out="contact_title"/>
+                                            <div t-if="contact_name">
+                                                <span class="k">Contact:</span><span t-out="contact_name"/>
+                                            </div>
+                                            <div t-if="contact_phone">
+                                                <span class="k">Tel:</span><span t-out="contact_phone"/>
+                                            </div>
+                                            <div t-if="company.x_ec_fax">
+                                                <span class="k">Fax:</span><span t-out="company.x_ec_fax"/>
+                                            </div>
+                                            <div t-if="contact_email">
+                                                <span class="k">Email:</span><span t-out="contact_email"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- purchase order: billing and delivery address -->
+                            <table class="ec-addr" t-if="billing_text or delivery_text">
+                                <tr>
+                                    <td class="hd">Billing Address:</td>
+                                    <td class="hd">Delivery Address:</td>
+                                </tr>
+                                <tr>
+                                    <td class="bx" t-out="billing_text"/>
+                                    <td class="bx" t-out="delivery_text"/>
+                                </tr>
+                            </table>
+
+                            <!-- no whitespace inside the div: the intro is
+                                 printed pre-wrap, so a newline in the markup
+                                 would be printed too -->
+                            <div t-att-class="'ec-intro ec-after-addr' if (billing_text or delivery_text) else 'ec-intro'" t-if="intro"><span t-out="intro"/></div>
+
+                        </t>
+                        <t t-if="sheet">
+                            <t t-call="ec_documents.ec_items_block"/>
+                        </t>
+                        <t t-set="ec_chunk_i" t-value="sheet_index - ec_items_last"/>
+                        <t t-set="ec_chunk"
+                           t-value="ec_chunks[ec_chunk_i] if (ec_chunk_i &gt;= 0 and ec_chunk_i &lt; len(ec_chunks)) else []"/>
+                        <t t-if="ec_chunk">
+                            <t t-call="ec_documents.ec_sections_block"/>
+                        </t>
+                    </div>
+                </t>
+            </div>
+        </div>
+
+        <!-- ============================ FOOTER ============================
+             Each company fills up to four free-text columns on its own
+             record; every line is printed exactly as typed, and a line
+             wrapped in ** ** is printed bold. The columns share the width
+             evenly and the page number keeps the last 11%. A company with
+             no columns filled prints the original Northwind footer. -->
+        <div class="footer">
+            <t t-call="ec_documents.ec_styles"/>
+            <t t-set="ec_fcols"
+               t-value="[c for c in [company.x_ec_foot_1, company.x_ec_foot_2, company.x_ec_foot_3, company.x_ec_foot_4] if c]"/>
+            <t t-set="ec_frule"
+               t-value="'none' if company.x_ec_foot_no_rule else ('0.6pt solid ' + (company.x_ec_rule_color or company.x_ec_accent or '#999999'))"/>
+            <!-- column widths: as typed on the company, else equal shares.
+                 The page number always keeps the last 11%. -->
+            <t t-set="ec_fw"
+               t-value="[w.strip() for w in company.x_ec_foot_widths.split(',')] if company.x_ec_foot_widths else []"/>
+            <!-- VERTEX and Granite Materials run the rule to the paper edge.
+                 It is drawn as a line of its own above the table, bled past
+                 the 16 mm margins; putting the negative margin on the table
+                 itself dragged the text off the page with it. -->
+            <t t-set="ec_fbleed" t-value="company.x_ec_foot_rule_full"/>
+            <t t-set="ec_find"
+               t-value="('padding-left: ' + company.x_ec_foot_indent + 'mm;') if company.x_ec_foot_indent else ''"/>
+
+            <!-- A hairline border did not paint here: the footer is laid
+                 out in its own viewport and scaled, and a 0.6pt border in
+                 millimetres fell under a pixel and disappeared. A 1 px band
+                 with a background colour always prints. The bleed is in
+                 pixels for the same reason as the strip below. -->
+            <div t-if="ec_fcols and ec_fbleed and not company.x_ec_foot_no_rule"
+                 t-att-style="'margin: 0 -62px 2mm -62px; height: 1px; line-height: 1px; font-size: 0; background-color: ' + (company.x_ec_rule_color or company.x_ec_accent or '#999999') + ';'"/>
+            <!-- Footer type size: the company's own value, else 8pt. -->
+            <t t-set="ec_fpt" t-value="(company.x_ec_foot_pt or '8') + 'pt'"/>
+            <table t-if="ec_fcols" class="ec-doc ec-foot"
+                   t-att-style="('border-top: none !important;' if ec_fbleed else ('border-top: ' + ec_frule + ' !important;')) + ' font-size: ' + ec_fpt + ';'">
+                <tr>
+                    <td t-foreach="ec_fcols" t-as="fc"
+                        t-att-style="'width: ' + (ec_fw[fc_index] if fc_index &lt; len(ec_fw) else str(round(89.0 / len(ec_fcols), 1))) + '%;' + (ec_find if fc_first else '')">
+                        <!-- **line** prints bold, ##line## bold in the
+                             company's own colour (the name and the web
+                             address are coloured on most letterheads) -->
+                        <t t-foreach="fc.split('\n')" t-as="fl">
+                            <t t-set="ec_b" t-value="fl.strip()[:2] in ('**', '##')"/>
+                            <t t-set="ec_c" t-value="fl.strip().startswith('##')"/>
+                            <div t-att-style="('font-weight: bold;' if ec_b else '') + (('color: ' + (company.x_ec_accent or '#595959') + ' !important;') if ec_c else '')"
+                                 t-out="fl.replace('**', '').replace('##', '')"/>
+                        </t>
+                    </td>
+                    <td class="c4">
+                        <span class="page"/> / <span class="topage"/>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- a company may finish the page with a strip of its own
+                 (Helios Associates has a grey and blue bar) -->
+            <!-- The strip finishes the page. It is the last thing in the
+                 footer band and is bled past the 16 mm side margins so it
+                 touches both edges of the paper. It is laid out in the normal
+                 flow: a fixed or absolute box was pushed off the bottom of
+                 the band by wkhtmltopdf and never printed. The band is 26 mm
+                 tall for this reason. -->
+            <!-- The strip is centred on the page and bled past both side
+                 margins by the same amount. The width is tied to the box,
+                 not fixed: a fixed 794px image with negative margins came
+                 out off centre, because the two did not match the footer's
+                 own viewport. Equal negative margins with a 100% wide image
+                 are symmetrical whatever that viewport turns out to be, and
+                 anything that overshoots is simply clipped at the edge of
+                 the paper. -->
+            <div t-if="company.x_ec_foot_img"
+                 style="margin: 6px -62px 0 -62px; text-align: center;">
+                <img t-att-src="image_data_uri(company.x_ec_foot_img)"
+                     style="width: 100%; display: block;" alt=""/>
+            </div>
+
+            <!-- The original Northwind footer, printed only while a
+                 company has no footer columns of its own. The German
+                 register and the Hamburg bank are Northwind' own details,
+                 so they are printed only for a German company; any other
+                 company that has not been set up yet shows its address and
+                 VAT number and nothing it does not own. -->
+            <t t-set="ec_de" t-value="company.country_id.code == 'DE'"/>
+            <table t-if="not ec_fcols" class="ec-doc ec-foot"
+                   t-att-style="'font-size: ' + ec_fpt + ';'">
+                <tr>
+                    <td class="c1">
+                        <div>Head Office:</div>
+                        <div t-out="company.street">Hafenstrasse 48</div>
+                        <div>
+                            <span t-out="company.zip">20457</span>
+                            <span t-out="company.city">Hamburg</span>,
+                            <span t-out="company.country_id.name">Germany</span>
+                        </div>
+                    </td>
+                    <td class="c2">
+                        <div t-if="ec_de"><span class="k">Handelsregister:</span>HRB 100042</div>
+                        <div t-if="ec_de"><span class="k">Amtsgericht:</span>Hamburg</div>
+                        <div t-if="company.vat"><span class="k">VAT Nr.:</span><span t-out="company.vat">DE 100000042</span></div>
+                        <div t-if="ec_de"><span class="k">Steuer-Nr.:</span>00/000/00000</div>
+                    </td>
+                    <td class="c3">
+                        <!-- the company settings fields win; the Hamburg
+                             account is only the Northwind default -->
+                        <t t-set="ec_bk" t-value="company.x_ec_bank_name or ('Demo Bank AG' if ec_de else '')"/>
+                        <t t-set="ec_ib" t-value="company.x_ec_iban or ('DE00 0000 0000 0000 0000 00' if ec_de else '')"/>
+                        <t t-set="ec_sw" t-value="company.x_ec_swift or ('DEMODEHHXXX' if ec_de else '')"/>
+                        <t t-set="ec_ac" t-value="company.x_ec_account_nr or ('0000000000' if ec_de else '')"/>
+                        <div t-if="ec_bk"><span class="kb">Bank:</span><span t-out="ec_bk"/></div>
+                        <div t-if="ec_ib"><span class="kb">IBAN:</span><span t-out="ec_ib"/></div>
+                        <div t-if="ec_sw"><span class="kb">Swift:</span><span t-out="ec_sw"/></div>
+                        <div t-if="ec_ac"><span class="kb">A/C Nr.:</span><span t-out="ec_ac"/></div>
+                    </td>
+                    <td class="c4">
+                        <span class="page"/> / <span class="topage"/>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </template>
+
+    <!--
+        ====================================================================
+        Item table (one sheet) and totals
+        ====================================================================
+        ec_items_block renders the rows of one sheet. Column headings are an
+        ordinary first row, printed on every sheet. The table ends with the
+        last order line - no empty filler row.
+    -->
+    <template id="ec_items_block">
+        <table t-att-class="'ec-items' if ec_prices else 'ec-items ec-nop'">
+            <tbody>
+                <tr class="ec-hdr">
+                    <th class="ec-c1">Nr.</th>
+                    <th class="ec-c2" style="text-align: left;"><span t-out="items_title">Item / Description</span></th>
+                    <th t-if="ec_prices" class="ec-c3">Unit Price<br/><span t-out="currency.name">Eur</span></th>
+                    <th class="ec-c4">Quantity</th>
+                    <th t-if="ec_prices" class="ec-c5">Total Price<br/><span t-out="currency.name">Eur</span></th>
+                </tr>
+                <t t-foreach="sheet" t-as="row">
+                    <t t-set="line" t-value="row[1]"/>
+                    <!-- sale lines, purchase lines, invoice lines and stock
+                         moves each name these two fields differently -->
+                    <t t-set="qty" t-value="line.product_uom_qty if 'product_uom_qty' in line._fields else (line.product_qty if 'product_qty' in line._fields else line.quantity)"/>
+                    <t t-set="uom" t-value="line.product_uom if 'product_uom' in line._fields else (line.product_uom_id if 'product_uom_id' in line._fields else False)"/>
+                    <!-- continued part of a line split over two sheets: text only -->
+                    <t t-set="blank" t-value="(not row[4]) or (ec_prices and not line.price_unit and not line.price_subtotal)"/>
+                    <tr>
+                        <td class="num"><span t-if="row[4]" t-out="row[0]"/></td>
+                        <!-- t-out, not t-field: t-field on a text field turns every newline
+                             into a <br> and the CSS pre-wrap keeps the newline as well,
+                             which printed every line break twice -->
+                        <td class="desc"><span t-out="row[3]"/></td>
+                        <td t-if="ec_prices" class="amt">
+                            <span t-if="not blank" t-out="line.price_unit"
+                                  t-options='{"widget": "float", "precision": 2}'/>
+                        </td>
+                        <td class="qty">
+                            <span t-if="not blank" t-out="qty"
+                                  t-options='{"widget": "float", "precision": 2}'/>
+                            <!-- unit of measure of the line (pc., kg, Litre(s)...) -->
+                            <span t-if="not blank and uom" t-out="uom.name"/>
+                        </td>
+                        <td t-if="ec_prices" class="amt">
+                            <!-- unit price x quantity, before discount: the discount
+                                 is shown as its own row under the Sub-Total -->
+                            <span t-if="not blank" t-out="line.price_unit * qty"
+                                  t-options='{"widget": "float", "precision": 2}'/>
+                        </td>
+                    </tr>
+                </t>
+            </tbody>
+        </table>
+    </template>
+
+    <template id="ec_sections_block">
+        <!-- one chunk of what follows the item table, in the order it was
+             packed: totals, terms, comments, bank details, the free-text
+             sections and the sign-off -->
+        <t t-foreach="ec_chunk or []" t-as="blk">
+            <t t-if="blk[0] == 'tot'">
+                <t t-call="ec_documents.ec_totals_block"/>
+            </t>
+            <div t-if="blk[0] == 'terms_hd'" class="ec-terms-hd"><span t-out="blk[1]"/></div>
+            <div t-if="blk[0] == 'terms_row'" class="ec-terms-row">
+                <span class="dash">-</span>
+                <span class="lbl"><span t-out="blk[1][0]"/>:</span>
+                <span t-out="blk[1][1]"/>
+            </div>
+            <!-- no whitespace inside the div: pre-wrap would print it and push
+                 the first line out of line -->
+            <div t-if="blk[0] == 'cmt'" class="ec-comments"><span t-out="blk[1]"/></div>
+            <!-- Additional Comments empty: print Odoo's own Terms &amp; Conditions
+                 box instead, so text typed in either box is printed. It is an
+                 HTML field, so it is rendered rather than escaped. -->
+            <t t-if="blk[0] == 'cmt_html'">
+                <div class="ec-comments ec-html" t-if="is_sale" t-field="doc.note"/>
+                <div class="ec-comments ec-html" t-if="not is_sale" t-field="doc.notes"/>
+            </t>
+            <div t-if="blk[0] == 'bank'" class="ec-bank">
+                <div class="hd" t-out="bank_title">Please make payment to following account:</div>
+                <div class="txt" t-out="blk[1]"/>
+            </div>
+            <div t-if="blk[0] in ('hd', 'pk_hd')" class="ec-sec-hd" t-out="blk[1]"/>
+            <!-- the net weight column is left out when no row carries one -->
+            <table t-if="blk[0] == 'pk'"
+                   t-att-class="'ec-pack' if packing_net_show else 'ec-pack ec-pack-nonet'">
+                <tr>
+                    <th class="p1">Nr.</th>
+                    <th class="p2">Ref. Nr.</th>
+                    <th class="p3">Packing Type</th>
+                    <th class="p4">Dimensions<br/>(cm)</th>
+                    <th t-if="packing_net_show" class="p5">Net Weight<br/>(KG.)</th>
+                    <th class="p6">Gross Weight<br/>(KG.)</th>
+                </tr>
+                <tr t-foreach="blk[1]" t-as="pk">
+                    <td t-out="pk[0]"/>
+                    <td t-out="pk[1].x_ref_nr"/>
+                    <td><span t-out="pk[1].x_qty"/> <span t-out="pk[1].x_packing_type"/></td>
+                    <td t-out="pk[1].x_dimensions"/>
+                    <td t-if="packing_net_show" t-out="pk[1].x_net_weight"
+                        t-options='{"widget": "float", "precision": 2}'/>
+                    <td t-out="pk[1].x_gross_weight" t-options='{"widget": "float", "precision": 2}'/>
+                </tr>
+                <tr t-if="blk[2] == 'last'">
+                    <td class="tot" colspan="2">TOTAL</td>
+                    <td class="tot" t-out="packing_total_label"/>
+                    <td class="tot"/>
+                    <td t-if="packing_net_show" class="tot" t-out="packing_net"
+                        t-options='{"widget": "float", "precision": 2}'/>
+                    <td class="tot" t-out="packing_gross" t-options='{"widget": "float", "precision": 2}'/>
+                </tr>
+            </table>
+            <div t-if="blk[0] == 'ln' and blk[2] == 'bullet'" class="ec-sec-row">
+                <span class="dot">&#8226;</span><span t-out="blk[1]"/>
+            </div>
+            <div t-if="blk[0] == 'ln' and blk[2] != 'bullet'" class="ec-sec-row txt" t-out="blk[1]"/>
+            <!-- the company name alone; the documents used to read
+                 "For Northwind Industrial GmbH" -->
+            <div t-if="blk[0] == 'sign'" class="ec-signoff"
+                 t-out="company.name">Northwind Industrial GmbH</div>
+        </t>
+    </template>
+
+    <template id="ec_totals_block">
+        <table class="ec-totals">
+            <tr class="sub">
+                <td class="gap"/>
+                <td class="lbl">Sub-Total:</td>
+                <td class="val" t-out="amount_untaxed"
+                    t-options='{"widget": "float", "precision": 2}'/>
+            </tr>
+            <tr t-if="discount_total">
+                <td class="gap"/>
+                <td class="lbl">Discount:</td>
+                <td class="val" t-out="-discount_total"
+                    t-options='{"widget": "float", "precision": 2}'/>
+            </tr>
+            <!-- always printed, whether or not VAT applies, and on white so
+                 it reads as a separate line between the two grey rows -->
+            <tr>
+                <td class="gap"/>
+                <td class="lbl"><span t-out="tax_label">VAT</span>:</td>
+                <td class="val" t-out="amount_tax"
+                    t-options='{"widget": "float", "precision": 2}'/>
+            </tr>
+            <tr class="grand">
+                <td class="gap"/>
+                <td class="lbl">Grand Total:</td>
+                <td class="val" t-out="grand_total"
+                    t-options='{"widget": "float", "precision": 2}'/>
+            </tr>
+        </table>
+    </template>
+
+</odoo>

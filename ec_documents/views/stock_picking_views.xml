@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stock_picking_form_ec" model="ir.ui.view">
+        <field name="name">stock.picking.form.ec.documents</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Odoo assigns the transfer number from a sequence and keeps
+                 it readonly. Opened here so it can be typed over. -->
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+
+            <!-- Printed description of the move, as a text box in the
+                 Operations list. Typing several lines in a list cell is
+                 awkward, so the Printed Document tab below opens the same
+                 field in a dialog. -->
+            <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='product_id']" position="after">
+                <field name="description_picking" string="Printed description"
+                       widget="text" optional="show"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Packing Details" name="ec_packing">
+                    <!-- one row per package; the TOTAL line of the printed
+                         delivery note is added up from these rows -->
+                    <field name="x_ec_packing_line_ids" nolabel="1">
+                        <tree editable="bottom">
+                            <field name="x_ref_nr"/>
+                            <field name="x_qty"/>
+                            <field name="x_packing_type"/>
+                            <field name="x_dimensions"/>
+                            <field name="x_net_weight"/>
+                            <field name="x_gross_weight"/>
+                        </tree>
+                    </field>
+                </page>
+                <page string="Printed Document" name="ec_printed">
+                    <!-- most of these are the same values as on the customer
+                         invoice of this delivery; the button copies whatever
+                         is still empty here -->
+                    <div class="mb-3">
+                        <button name="%(ec_documents.action_picking_from_invoice)d"
+                                type="action" class="btn btn-secondary"
+                                string="Fetch from Invoice"/>
+                    </div>
+                    <group>
+                        <group string="Header">
+                            <field name="x_ec_ref_nr"
+                                   placeholder="Empty: the transfer number is printed"/>
+                            <field name="x_ec_ref_date"/>
+                            <field name="x_ec_file_nr"/>
+                            <field name="x_ec_po_nr"/>
+                            <field name="x_ec_po_date"/>
+                            <field name="x_ec_customer_nr"
+                                   placeholder="Empty: the customer reference is printed"/>
+                            <field name="x_ec_attn" placeholder="Purchase Manager"/>
+                        </group>
+                        <group string="Sales contact">
+                            <field name="x_ec_contact_name" placeholder="Sales Manager"/>
+                            <field name="x_ec_contact_phone"
+                                   placeholder="Empty: the company default is printed"/>
+                            <field name="x_ec_contact_email" placeholder="sales@northwind-demo.de"/>
+                            <field name="x_ec_delivery_terms" placeholder="CIF Hamad seaport"/>
+                        </group>
+                    </group>
+                    <separator string="Printed item descriptions"/>
+                    <!-- Click a line to open it: the description is a real
+                         text box there, so Enter starts a new line and the
+                         delivery note prints the lines exactly as typed. -->
+                    <field name="move_ids_without_package" nolabel="1"
+                           widget="one2many" options="{'no_create': True, 'no_open': False}">
+                        <tree create="0" delete="0" edit="1">
+                            <field name="product_id" readonly="1"/>
+                            <field name="description_picking" string="Printed description"/>
+                        </tree>
+                        <form string="Printed description">
+                            <group>
+                                <field name="product_id" readonly="1"/>
+                            </group>
+                            <separator string="Printed description"/>
+                            <field name="description_picking" nolabel="1" widget="text"
+                                   placeholder="SC100X250-FA-HF439A&#10;Cylinder - ISO 15552&#10;Piston 100, Stroke 250"/>
+                        </form>
+                    </field>
+
+                    <separator string="Shipping address"/>
+                    <field name="x_ec_ship_address" nolabel="1"
+                           placeholder="Printed under the customer address when filled. Press Enter for a new line."/>
+                    <separator string="Intro line"/>
+                    <!-- empty: the line is not printed at all -->
+                    <field name="x_ec_intro" nolabel="1"
+                           placeholder="We hereby invoice you for the following:    (empty: nothing is printed)"/>
+                    <separator string="Shipping marks"/>
+                    <field name="x_ec_shipping_marks" nolabel="1"
+                           placeholder="ALKHALIJ CEMENT COMPANY. PO Nr. 3200000103"/>
+                    <separator string="Additional comments"/>
+                    <field name="x_ec_comments" nolabel="1"
+                           placeholder="Replaces the shipping marks / delivery terms lines when filled"/>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

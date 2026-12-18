@@ -1,0 +1,1055 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Manual fields (ir.model.fields, state = manual). Odoo requires the
+        "x_" prefix on manual field names.
+
+        Delivery Time, Packing and Price Term are NOT created here. Those
+        already exist on this database from aw_sale_custom and
+        aw_purchase_custom, and the report reads whichever of them it finds.
+        Only the two fields the printed template needs and Odoo has no
+        equivalent for are added.
+    -->
+
+    <!-- ===================== sale.order ===================== -->
+    <record id="field_so_intro" model="ir.model.fields">
+        <field name="name">x_ec_intro</field>
+        <field name="field_description">Intro Line</field>
+        <field name="model">sale.order</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_so_comments" model="ir.model.fields">
+        <field name="name">x_ec_comments</field>
+        <field name="field_description">Additional Comments</field>
+        <field name="model">sale.order</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_so_attn" model="ir.model.fields">
+        <field name="name">x_ec_attn</field>
+        <field name="field_description">Attn (printed)</field>
+        <field name="model">sale.order</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_so_contact_name" model="ir.model.fields">
+        <field name="name">x_ec_contact_name</field>
+        <field name="field_description">Contact (printed)</field>
+        <field name="model">sale.order</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_so_contact_email" model="ir.model.fields">
+        <field name="name">x_ec_contact_email</field>
+        <field name="field_description">Contact Email (printed)</field>
+        <field name="model">sale.order</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_so_file_nr" model="ir.model.fields">
+        <field name="name">x_ec_file_nr</field>
+        <field name="field_description">Project</field>
+        <field name="model">sale.order</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_so_po_nr" model="ir.model.fields">
+        <field name="name">x_ec_po_nr</field>
+        <field name="field_description">PO Nr.</field>
+        <field name="model">sale.order</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_so_po_date" model="ir.model.fields">
+        <field name="name">x_ec_po_date</field>
+        <field name="field_description">PO Date</field>
+        <field name="model">sale.order</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="ttype">date</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_so_ship_address" model="ir.model.fields">
+        <field name="name">x_ec_ship_address</field>
+        <field name="field_description">Shipping Address (printed)</field>
+        <field name="model">sale.order</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_so_bank_details" model="ir.model.fields">
+        <field name="name">x_ec_bank_details</field>
+        <field name="field_description">Bank Details (printed)</field>
+        <field name="model">sale.order</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <!-- =================== purchase.order =================== -->
+    <record id="field_po_intro" model="ir.model.fields">
+        <field name="name">x_ec_intro</field>
+        <field name="field_description">Intro Line</field>
+        <field name="model">purchase.order</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_po_comments" model="ir.model.fields">
+        <field name="name">x_ec_comments</field>
+        <field name="field_description">Additional Comments</field>
+        <field name="model">purchase.order</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_po_ref_date" model="ir.model.fields">
+        <field name="name">x_ec_ref_date</field>
+        <field name="field_description">Vendor Ref. Date</field>
+        <field name="model">purchase.order</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">date</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_po_attn" model="ir.model.fields">
+        <field name="name">x_ec_attn</field>
+        <field name="field_description">Attn (printed)</field>
+        <field name="model">purchase.order</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_po_contact_name" model="ir.model.fields">
+        <field name="name">x_ec_contact_name</field>
+        <field name="field_description">Contact (printed)</field>
+        <field name="model">purchase.order</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_po_contact_email" model="ir.model.fields">
+        <field name="name">x_ec_contact_email</field>
+        <field name="field_description">Contact Email (printed)</field>
+        <field name="model">purchase.order</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <!-- ====================== res.partner ====================== -->
+    <!-- Odoo has no fax field on a contact, but the customer block of the
+         printed documents shows one, so it is added here. -->
+    <record id="field_partner_fax" model="ir.model.fields">
+        <field name="name">x_ec_fax</field>
+        <field name="field_description">Fax</field>
+        <field name="model">res.partner</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_po_project" model="ir.model.fields">
+        <field name="name">x_ec_project</field>
+        <field name="field_description">Project</field>
+        <field name="model">purchase.order</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <!-- Ref Nr. printed on the document. Empty: the order number
+         (P00033 ...) is printed, as before. -->
+    <record id="field_po_ref_nr" model="ir.model.fields">
+        <field name="name">x_ec_ref_nr</field>
+        <field name="field_description">Ref Nr. (printed)</field>
+        <field name="model">purchase.order</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <!-- Delivery Terms printed under Terms & Conditions, in place of Price
+         validity. Empty: the Incoterm (and its location) is printed. -->
+    <record id="field_po_delivery_terms" model="ir.model.fields">
+        <field name="name">x_ec_delivery_terms</field>
+        <field name="field_description">Delivery Terms (printed)</field>
+        <field name="model">purchase.order</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_po_billing_address" model="ir.model.fields">
+        <field name="name">x_ec_billing_address</field>
+        <field name="field_description">Billing Address (printed)</field>
+        <field name="model">purchase.order</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_po_delivery_address" model="ir.model.fields">
+        <field name="name">x_ec_delivery_address</field>
+        <field name="field_description">Delivery Address (printed)</field>
+        <field name="model">purchase.order</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_po_docs_required" model="ir.model.fields">
+        <field name="name">x_ec_docs_required</field>
+        <field name="field_description">Documents Required (printed)</field>
+        <field name="model">purchase.order</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_po_shipping_instructions" model="ir.model.fields">
+        <field name="name">x_ec_shipping_instructions</field>
+        <field name="field_description">Shipping Instructions (printed)</field>
+        <field name="model">purchase.order</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_po_warranty" model="ir.model.fields">
+        <field name="name">x_ec_warranty</field>
+        <field name="field_description">Warranty (printed)</field>
+        <field name="model">purchase.order</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_po_shipping_marks" model="ir.model.fields">
+        <field name="name">x_ec_shipping_marks</field>
+        <field name="field_description">Shipping Marks (printed)</field>
+        <field name="model">purchase.order</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <!-- ====================== res.company ====================== -->
+    <!-- Odoo 17 has no fax field on res.company, but the letterhead
+         prints one. -->
+    <record id="field_company_fax" model="ir.model.fields">
+        <field name="name">x_ec_fax</field>
+        <field name="field_description">Fax</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <!-- The template prints a generic "Sales Manager" contact rather than
+         the individual salesperson, so these sit on the company. -->
+    <record id="field_company_account_nr" model="ir.model.fields">
+        <field name="name">x_ec_account_nr</field>
+        <field name="field_description">A/C Nr. (printed)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_company_billing_address" model="ir.model.fields">
+        <field name="name">x_ec_billing_address</field>
+        <field name="field_description">Billing Address (printed, default)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_company_po_docs" model="ir.model.fields">
+        <field name="name">x_ec_po_docs</field>
+        <field name="field_description">PO: Documents Required (default)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_company_po_shipping" model="ir.model.fields">
+        <field name="name">x_ec_po_shipping</field>
+        <field name="field_description">PO: Shipping Instructions (default)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_company_po_warranty" model="ir.model.fields">
+        <field name="name">x_ec_po_warranty</field>
+        <field name="field_description">PO: Warranty (default)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_company_bank_details" model="ir.model.fields">
+        <field name="name">x_ec_bank_details</field>
+        <field name="field_description">Bank Details (printed, default)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_company_bank_name" model="ir.model.fields">
+        <field name="name">x_ec_bank_name</field>
+        <field name="field_description">Bank (printed)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_company_iban" model="ir.model.fields">
+        <field name="name">x_ec_iban</field>
+        <field name="field_description">IBAN (printed)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_company_swift" model="ir.model.fields">
+        <field name="name">x_ec_swift</field>
+        <field name="field_description">Swift (printed)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_company_sales_contact" model="ir.model.fields">
+        <field name="name">x_ec_sales_contact</field>
+        <field name="field_description">Sales Contact (printed)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_company_sales_email" model="ir.model.fields">
+        <field name="name">x_ec_sales_email</field>
+        <field name="field_description">Sales Email (printed)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <!-- Default text for the intro line, so the field arrives pre-filled on
+         new orders and can be edited per document. -->
+    <record id="default_so_intro" model="ir.default">
+        <field name="field_id" ref="field_so_intro"/>
+        <field name="json_value">"We are pleased to quote as follows"</field>
+    </record>
+
+    <record id="default_po_intro" model="ir.default">
+        <field name="field_id" ref="field_po_intro"/>
+        <field name="json_value">"Please provide us best price and delivery time for items as per following details:"</field>
+    </record>
+
+    <!-- ================================================================
+         INVOICE (account.move) - the printed document fields. All of them
+         are plain text, so anything can be typed per invoice, exactly as
+         on the purchase order.
+         ================================================================ -->
+    <record id="field_am_ref_nr" model="ir.model.fields">
+        <field name="name">x_ec_ref_nr</field>
+        <field name="field_description">Invoice Nr. (printed)</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_am_file_nr" model="ir.model.fields">
+        <field name="name">x_ec_file_nr</field>
+        <field name="field_description">File Nr. (printed)</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_am_po_nr" model="ir.model.fields">
+        <field name="name">x_ec_po_nr</field>
+        <field name="field_description">PO Nr. (printed)</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_am_po_date" model="ir.model.fields">
+        <field name="name">x_ec_po_date</field>
+        <field name="field_description">PO Date (printed)</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">date</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_am_customer_nr" model="ir.model.fields">
+        <field name="name">x_ec_customer_nr</field>
+        <field name="field_description">Customer Nr. (printed)</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_am_attn" model="ir.model.fields">
+        <field name="name">x_ec_attn</field>
+        <field name="field_description">Attn (printed)</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_am_ship_address" model="ir.model.fields">
+        <field name="name">x_ec_ship_address</field>
+        <field name="field_description">Shipping address (printed)</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_am_contact_name" model="ir.model.fields">
+        <field name="name">x_ec_contact_name</field>
+        <field name="field_description">Sales contact (printed)</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_am_contact_email" model="ir.model.fields">
+        <field name="name">x_ec_contact_email</field>
+        <field name="field_description">Sales contact email (printed)</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_am_intro" model="ir.model.fields">
+        <field name="name">x_ec_intro</field>
+        <field name="field_description">Intro Line</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_am_comments" model="ir.model.fields">
+        <field name="name">x_ec_comments</field>
+        <field name="field_description">Declaration / Comments</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_am_bank_details" model="ir.model.fields">
+        <field name="name">x_ec_bank_details</field>
+        <field name="field_description">Bank details (printed)</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_am_mode_shipment" model="ir.model.fields">
+        <field name="name">x_ec_mode_shipment</field>
+        <field name="field_description">Mode of shipment</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_am_delivery_terms" model="ir.model.fields">
+        <field name="name">x_ec_delivery_terms</field>
+        <field name="field_description">Delivery terms</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_am_packing" model="ir.model.fields">
+        <field name="name">x_ec_packing</field>
+        <field name="field_description">Packing</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_am_payment_terms" model="ir.model.fields">
+        <field name="name">x_ec_payment_terms</field>
+        <field name="field_description">Payment terms (printed)</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <!-- ================================================================
+         DELIVERY NOTE (stock.picking)
+         ================================================================ -->
+    <record id="field_sp_ref_nr" model="ir.model.fields">
+        <field name="name">x_ec_ref_nr</field>
+        <field name="field_description">Ref Nr. (printed)</field>
+        <field name="model">stock.picking</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_sp_ref_date" model="ir.model.fields">
+        <field name="name">x_ec_ref_date</field>
+        <field name="field_description">Date (printed)</field>
+        <field name="model">stock.picking</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">date</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_sp_file_nr" model="ir.model.fields">
+        <field name="name">x_ec_file_nr</field>
+        <field name="field_description">File Nr. (printed)</field>
+        <field name="model">stock.picking</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_sp_po_nr" model="ir.model.fields">
+        <field name="name">x_ec_po_nr</field>
+        <field name="field_description">PO Nr. (printed)</field>
+        <field name="model">stock.picking</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_sp_po_date" model="ir.model.fields">
+        <field name="name">x_ec_po_date</field>
+        <field name="field_description">PO Date (printed)</field>
+        <field name="model">stock.picking</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">date</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_sp_customer_nr" model="ir.model.fields">
+        <field name="name">x_ec_customer_nr</field>
+        <field name="field_description">Customer Nr. (printed)</field>
+        <field name="model">stock.picking</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_sp_attn" model="ir.model.fields">
+        <field name="name">x_ec_attn</field>
+        <field name="field_description">Attn (printed)</field>
+        <field name="model">stock.picking</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_sp_ship_address" model="ir.model.fields">
+        <field name="name">x_ec_ship_address</field>
+        <field name="field_description">Shipping address (printed)</field>
+        <field name="model">stock.picking</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_sp_contact_name" model="ir.model.fields">
+        <field name="name">x_ec_contact_name</field>
+        <field name="field_description">Sales contact (printed)</field>
+        <field name="model">stock.picking</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_sp_contact_email" model="ir.model.fields">
+        <field name="name">x_ec_contact_email</field>
+        <field name="field_description">Sales contact email (printed)</field>
+        <field name="model">stock.picking</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_sp_intro" model="ir.model.fields">
+        <field name="name">x_ec_intro</field>
+        <field name="field_description">Intro Line</field>
+        <field name="model">stock.picking</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_sp_shipping_marks" model="ir.model.fields">
+        <field name="name">x_ec_shipping_marks</field>
+        <field name="field_description">Shipping marks (printed)</field>
+        <field name="model">stock.picking</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_sp_delivery_terms" model="ir.model.fields">
+        <field name="name">x_ec_delivery_terms</field>
+        <field name="field_description">Delivery Terms (printed)</field>
+        <field name="model">stock.picking</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_sp_comments" model="ir.model.fields">
+        <field name="name">x_ec_comments</field>
+        <field name="field_description">Additional Comments</field>
+        <field name="model">stock.picking</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <!-- ================================================================
+         PACKING DETAILS - one row per package, typed by hand on the
+         delivery order. A manual model, the same kind Studio creates, so
+         this module still needs no Python. The TOTAL row is added by the
+         report, it is not stored.
+         ================================================================ -->
+    <record id="model_ec_packing_line" model="ir.model">
+        <field name="name">Packing Line (Northwind)</field>
+        <field name="model">x_ec_packing_line</field>
+        <field name="state">manual</field>
+    </record>
+    <record id="field_pl_name" model="ir.model.fields">
+        <field name="name">x_name</field>
+        <field name="field_description">Description</field>
+        <field name="model">x_ec_packing_line</field>
+        <field name="model_id" ref="model_ec_packing_line"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_pl_picking" model="ir.model.fields">
+        <field name="name">x_picking_id</field>
+        <field name="field_description">Delivery Order</field>
+        <field name="model">x_ec_packing_line</field>
+        <field name="model_id" ref="model_ec_packing_line"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">stock.picking</field>
+        <field name="on_delete">cascade</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_pl_ref_nr" model="ir.model.fields">
+        <field name="name">x_ref_nr</field>
+        <field name="field_description">Ref. Nr.</field>
+        <field name="model">x_ec_packing_line</field>
+        <field name="model_id" ref="model_ec_packing_line"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_pl_qty" model="ir.model.fields">
+        <field name="name">x_qty</field>
+        <field name="field_description">Packages</field>
+        <field name="model">x_ec_packing_line</field>
+        <field name="model_id" ref="model_ec_packing_line"/>
+        <field name="ttype">integer</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_pl_packing_type" model="ir.model.fields">
+        <field name="name">x_packing_type</field>
+        <field name="field_description">Packing Type</field>
+        <field name="model">x_ec_packing_line</field>
+        <field name="model_id" ref="model_ec_packing_line"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_pl_dimensions" model="ir.model.fields">
+        <field name="name">x_dimensions</field>
+        <field name="field_description">Dimensions (cm)</field>
+        <field name="model">x_ec_packing_line</field>
+        <field name="model_id" ref="model_ec_packing_line"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_pl_net" model="ir.model.fields">
+        <field name="name">x_net_weight</field>
+        <field name="field_description">Net Weight (KG.)</field>
+        <field name="model">x_ec_packing_line</field>
+        <field name="model_id" ref="model_ec_packing_line"/>
+        <field name="ttype">float</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_pl_gross" model="ir.model.fields">
+        <field name="name">x_gross_weight</field>
+        <field name="field_description">Gross Weight (KG.)</field>
+        <field name="model">x_ec_packing_line</field>
+        <field name="model_id" ref="model_ec_packing_line"/>
+        <field name="ttype">float</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <!-- the rows of one delivery order. Declared after the model above, so
+         the target table exists when the field is created. -->
+    <record id="field_sp_packing_lines" model="ir.model.fields">
+        <field name="name">x_ec_packing_line_ids</field>
+        <field name="field_description">Packing Details</field>
+        <field name="model">stock.picking</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">one2many</field>
+        <field name="relation">x_ec_packing_line</field>
+        <field name="relation_field">x_picking_id</field>
+        <field name="state">manual</field>
+    </record>
+
+
+    <!-- ================================================================
+         MULTI-COMPANY LETTERHEAD AND FOOTER
+         Every company in this database prints the same documents with its
+         own letterhead. The four templates supplied differ in more than
+         their text - the logo sits left on some and right on others, the
+         footer has two or three columns, and the rule colour changes - so
+         the layout itself is driven by these fields rather than hard-coded.
+         A company that leaves them empty prints exactly as before.
+         ================================================================ -->
+    <record id="field_company_logo_side" model="ir.model.fields">
+        <field name="name">x_ec_logo_side</field>
+        <field name="field_description">Logo position (left / right)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_logo_mm" model="ir.model.fields">
+        <field name="name">x_ec_logo_mm</field>
+        <field name="field_description">Logo height (mm)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_head_text" model="ir.model.fields">
+        <field name="name">x_ec_head_text</field>
+        <field name="field_description">Text next to the logo</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_head_block" model="ir.model.fields">
+        <field name="name">x_ec_head_block</field>
+        <field name="field_description">Print the address block in the header</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">boolean</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_head_rule" model="ir.model.fields">
+        <field name="name">x_ec_head_rule</field>
+        <field name="field_description">Rule opposite the logo</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">boolean</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_accent" model="ir.model.fields">
+        <field name="name">x_ec_accent</field>
+        <field name="field_description">Rule colour (hex)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_foot_no_rule" model="ir.model.fields">
+        <field name="name">x_ec_foot_no_rule</field>
+        <field name="field_description">No rule above the footer</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">boolean</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_foot_1" model="ir.model.fields">
+        <field name="name">x_ec_foot_1</field>
+        <field name="field_description">Footer column 1</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_foot_2" model="ir.model.fields">
+        <field name="name">x_ec_foot_2</field>
+        <field name="field_description">Footer column 2</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_foot_3" model="ir.model.fields">
+        <field name="name">x_ec_foot_3</field>
+        <field name="field_description">Footer column 3</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_foot_4" model="ir.model.fields">
+        <field name="name">x_ec_foot_4</field>
+        <field name="field_description">Footer column 4</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">text</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+
+    <!-- ================================================================
+         Letterhead fine tuning, taxes and the printed contact. Added once
+         the four letterheads were compared side by side: they split the
+         header at different points, their footer columns are not equal
+         width, two of them run the rule to the paper edge, one has a
+         coloured strip at the very bottom, and each company charges a
+         different tax under a different name.
+         ================================================================ -->
+    <record id="field_company_head_split" model="ir.model.fields">
+        <field name="name">x_ec_head_split</field>
+        <field name="field_description">Header split (%, default 58.4)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_rule_color" model="ir.model.fields">
+        <field name="name">x_ec_rule_color</field>
+        <field name="field_description">Rule colour (hex, if different from the accent)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_foot_widths" model="ir.model.fields">
+        <field name="name">x_ec_foot_widths</field>
+        <field name="field_description">Footer column widths (e.g. 38,22,29)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_foot_indent" model="ir.model.fields">
+        <field name="name">x_ec_foot_indent</field>
+        <field name="field_description">Footer left indent (mm)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_foot_rule_full" model="ir.model.fields">
+        <field name="name">x_ec_foot_rule_full</field>
+        <field name="field_description">Footer rule runs to the paper edge</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">boolean</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_foot_img" model="ir.model.fields">
+        <field name="name">x_ec_foot_img</field>
+        <field name="field_description">Strip printed at the very bottom</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">binary</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_tax_label" model="ir.model.fields">
+        <field name="name">x_ec_tax_label</field>
+        <field name="field_description">Tax name on documents (VAT / GST)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_tax_rate" model="ir.model.fields">
+        <field name="name">x_ec_tax_rate</field>
+        <field name="field_description">Tax rate printed when the document has none</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_company_sales_phone" model="ir.model.fields">
+        <field name="name">x_ec_sales_phone</field>
+        <field name="field_description">Sales Tel (printed)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_so_contact_phone" model="ir.model.fields">
+        <field name="name">x_ec_contact_phone</field>
+        <field name="field_description">Contact Tel (printed)</field>
+        <field name="model">sale.order</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_po_contact_phone" model="ir.model.fields">
+        <field name="name">x_ec_contact_phone</field>
+        <field name="field_description">Contact Tel (printed)</field>
+        <field name="model">purchase.order</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_am_contact_phone" model="ir.model.fields">
+        <field name="name">x_ec_contact_phone</field>
+        <field name="field_description">Contact Tel (printed)</field>
+        <field name="model">account.move</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_sp_contact_phone" model="ir.model.fields">
+        <field name="name">x_ec_contact_phone</field>
+        <field name="field_description">Contact Tel (printed)</field>
+        <field name="model">stock.picking</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_company_foot_pt" model="ir.model.fields">
+        <field name="name">x_ec_foot_pt</field>
+        <field name="field_description">Footer type size (pt)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+    <record id="field_company_head_rule_mm" model="ir.model.fields">
+        <field name="name">x_ec_head_rule_mm</field>
+        <field name="field_description">Rule distance from the top (mm)</field>
+        <field name="model">res.company</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+    </record>
+
+</odoo>

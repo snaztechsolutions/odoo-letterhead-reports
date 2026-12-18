@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_ec_saleorder" model="ir.actions.report">
+        <field name="name">Quotation / Order (Letterhead)</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ec_documents.report_ec_saleorder</field>
+        <field name="report_file">ec_documents.report_ec_saleorder</field>
+        <!-- Must stay on one line: Odoo runs this through safe_eval, which
+             compiles it as a Python expression, and the indentation of a
+             continuation line raises IndentationError. -->
+        <field name="print_report_name">('Order Confirmation - %s' % object.name) if object.state in ('sale', 'done') else ('Quotation - %s' % object.name)</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="ec_documents.paperformat_ec_a4"/>
+    </record>
+
+    <template id="report_ec_saleorder_document">
+        <t t-set="doc" t-value="doc.with_context(lang=doc.partner_id.lang or doc.env.lang)"/>
+        <t t-set="company" t-value="doc.company_id"/>
+        <t t-set="partner" t-value="doc.partner_id"/>
+        <t t-set="currency" t-value="doc.currency_id"/>
+
+        <!-- ec_kind is set by the wrapper template: "auto" for the quotation
+             report (order confirmation once the order is confirmed), "oc" for
+             the Order Confirmation report, "proforma" for the Proforma
+             Invoice. Everything below follows from it. -->
+        <t t-set="is_oc" t-value="ec_kind == 'oc' or (ec_kind == 'auto' and doc.state in ('sale', 'done'))"/>
+        <t t-set="is_pi" t-value="ec_kind == 'proforma'"/>
+        <t t-set="doc_title"
+           t-value="'Proforma Invoice' if is_pi else ('Order Confirmation' if is_oc else 'QUOTATION')"/>
+        <!-- Doc. Nr. is the Quotation Nr. field when it is filled -->
+        <t t-set="doc_number" t-value="doc.rfq_reference or doc.name"/>
+        <t t-set="doc_date" t-value="doc.date_order"/>
+        <t t-set="file_nr" t-value="doc.x_ec_file_nr if (is_oc or is_pi) else False"/>
+        <!-- the purchase order overrides these labels -->
+        <t t-set="doc_nr_label" t-value="'Doc. Nr.:'"/>
+        <t t-set="file_nr_label" t-value="'Project:'"/>
+        <t t-set="ref_date_label" t-value="'Date:'"/>
+        <t t-set="customer_nr_label" t-value="'Customer Nr.:'"/>
+        <t t-set="billing_text" t-value="''"/>
+        <t t-set="delivery_text" t-value="''"/>
+        <t t-set="sections" t-value="[]"/>
+
+        <!-- quotation: the customer's RFQ. Order confirmation and proforma:
+             the customer's purchase order. -->
+        <t t-set="ref_label" t-value="'PO Nr.:' if (is_oc or is_pi) else 'Your ref.:'"/>
+        <t t-set="your_ref"
+           t-value="(doc.x_ec_po_nr or doc.client_order_ref) if (is_oc or is_pi) else (doc.customer_rfq or doc.client_order_ref)"/>
+        <t t-set="your_ref_date" t-value="doc.x_ec_po_date if (is_oc or is_pi) else doc.cus_rfq_date"/>
+        <t t-set="contact_title" t-value="'Sales contact:' if (is_oc or is_pi) else ''"/>
+
+        <!-- free-text shipping address, printed only when it is filled in -->
+        <t t-set="ship_text" t-value="doc.x_ec_ship_address if (is_oc or is_pi) else ''"/>
+        <t t-set="customer_nr" t-value="doc.partner_id.ref"/>
+        <t t-set="attn" t-value="doc.x_ec_attn or 'Procurement Officer'"/>
+
+        <t t-set="contact_name"
+           t-value="doc.x_ec_contact_name or company.x_ec_sales_contact or (doc.user_id.name if doc.user_id else '')"/>
+        <t t-set="contact_email"
+           t-value="doc.x_ec_contact_email or company.x_ec_sales_email or (doc.user_id.email if doc.user_id else '')"/>
+        <t t-set="contact_phone" t-value="doc.x_ec_contact_phone or company.x_ec_sales_phone or company.phone"/>
+
+        <t t-set="intro_default"
+           t-value="'Thankyou for your order.' if is_pi else ('Thankyou for your order. We are pleased to confirm your order as follows' if is_oc else 'Thankyou for your enquiry, we are pleased to quote as follows:')"/>
+        <t t-set="intro" t-value="doc.x_ec_intro or intro_default"/>
+        <t t-set="comments" t-value="doc.x_ec_comments"/>
+        <!-- fallback: Odoo's own Terms &amp; Conditions box -->
+        <t t-set="comments_html" t-value="doc.note"/>
+
+        <!-- Packing and Freight are ordinary order lines, so the totals are
+             simply Odoo's own figures. -->
+        <!-- Sub-Total is the sum of unit price x quantity; whatever the lines
+             discount away is printed as a separate Discount row -->
+        <t t-set="amount_untaxed" t-value="sum([l.price_unit * l.product_uom_qty for l in doc.order_line.filtered(lambda l: not l.display_type)])"/>
+        <t t-set="discount_total" t-value="amount_untaxed - doc.amount_untaxed"/>
+        <t t-set="amount_tax" t-value="doc.amount_tax"/>
+        <t t-set="grand_total" t-value="doc.amount_total"/>
+
+        <!-- Rate shown in the tax label when every line shares one tax.
+             Built by concatenation, not % formatting, which QWeb mis-parses
+             when the template also contains CSS percent values. -->
+        <t t-set="all_taxes" t-value="doc.order_line.mapped('tax_id')"/>
+        <t t-set="tax_rate" t-value="all_taxes.amount if len(all_taxes) == 1 else 0"/>
+        <!-- The rate is printed even when the document carries no VAT, so
+             the line always reads VAT (19%). Taken from the lines, else from
+             the company's default sales tax, else 19. -->
+        <t t-set="ec_def_tax"
+           t-value="company.account_sale_tax_id if 'account_sale_tax_id' in company._fields else False"/>
+        <!-- the rate typed on the company wins, then the company's own
+             default sales tax, then 19 -->
+        <t t-set="ec_co_rate"
+           t-value="float(company.x_ec_tax_rate) if (company.x_ec_tax_rate or '').replace('.', '', 1).isdigit() else 0"/>
+        <t t-set="tax_rate" t-value="tax_rate or ec_co_rate or (ec_def_tax.amount if ec_def_tax else 0) or 19"/>
+        <t t-set="tax_rate_txt"
+           t-value="str(int(tax_rate)) if tax_rate == int(tax_rate) else str(tax_rate)"/>
+        <t t-set="tax_label"
+           t-value="(company.x_ec_tax_label or 'VAT') + ' (' + tax_rate_txt + '%)'"/>
+
+        <!-- Sales Terms come from the fields this database already has
+             (aw_sale_custom). The technical names vary between
+             installations, so each one is checked against doc._fields first
+             and simply left blank if it is not present. -->
+        <t t-set="f" t-value="doc._fields"/>
+        <t t-set="t_delivery"
+           t-value="doc.delivery_time_id.display_name if 'delivery_time_id' in f and doc.delivery_time_id else ''"/>
+        <t t-set="t_packing"
+           t-value="doc.packing_id.display_name if 'packing_id' in f and doc.packing_id else ''"/>
+        <t t-set="t_validity"
+           t-value="doc.price_term_id.display_name if 'price_term_id' in f and doc.price_term_id else ''"/>
+        <t t-set="t_validity"
+           t-value="t_validity or (doc.price_validity_id.display_name if 'price_validity_id' in f and doc.price_validity_id else '')"/>
+
+        <!-- Everything the layout needs is set before the call: the
+             layout paginates the lines itself and places items, totals
+             and terms on the right pages. -->
+        <t t-set="lines"
+           t-value="doc.order_line.filtered(lambda l: not l.display_type)"/>
+        <t t-set="is_sale" t-value="True"/>
+
+        <!-- the delivery note prints no prices and adds a packing table -->
+        <t t-set="ec_prices" t-value="True"/>
+        <t t-set="packing_lines" t-value="[]"/>
+        <t t-set="packing_net_show" t-value="False"/>
+        <t t-set="items_title" t-value="'Item / Description'"/>
+
+
+        <!-- the order confirmation and proforma show the terms without a
+             heading, the quotation with one -->
+        <t t-set="terms_title" t-value="'' if (is_oc or is_pi) else 'Sales Terms:'"/>
+        <t t-set="terms" t-value="[
+            ('Delivery time', t_delivery),
+            ('Delivery terms', ' '.join([x for x in [(doc.incoterm.code or doc.incoterm.name) if doc.incoterm else '', doc.incoterm_location or ''] if x])),
+            ('Packing', t_packing),
+            ('Payment terms', doc.payment_term_id.name if doc.payment_term_id else ''),
+            ('Price validity', t_validity),
+        ]"/>
+        <!-- proforma invoice: free-text bank details, per document. Empty
+             falls back to the default set in company settings, so the usual
+             account does not have to be typed every time. -->
+        <t t-set="bank_title" t-value="'Please make payment to following account:'"/>
+        <t t-set="bank_text"
+           t-value="(doc.x_ec_bank_details or company.x_ec_bank_details or '') if is_pi else ''"/>
+
+        <t t-call="ec_documents.ec_external_layout"/>
+    </template>
+
+    <template id="report_ec_saleorder">
+        <t t-call="web.html_container">
+            <t t-set="ec_kind" t-value="'auto'"/>
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="ec_documents.report_ec_saleorder_document"/>
+            </t>
+        </t>
+    </template>
+
+</odoo>

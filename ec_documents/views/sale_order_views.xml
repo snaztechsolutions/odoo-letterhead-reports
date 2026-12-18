@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_ec" model="ir.ui.view">
+        <field name="name">sale.order.form.ec.documents</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Delivery Time, Packing and Price Term already exist on this
+                 database from aw_sale_custom, so no duplicates are added.
+                 Only the two fields the printed template needs are
+                 introduced. -->
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="x_ec_attn" placeholder="Procurement Officer"/>
+            </xpath>
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="x_ec_file_nr" string="Project"/>
+                <field name="x_ec_ship_address" placeholder="Printed on order confirmation / proforma when filled"/>
+                <field name="x_ec_bank_details" placeholder="Printed on the proforma invoice; company default when empty"/>
+                <field name="x_ec_po_nr"/>
+                <field name="x_ec_po_date"/>
+                <field name="x_ec_contact_name" placeholder="Sales Manager"/>
+                <field name="x_ec_contact_phone"
+                       placeholder="Empty: the company default is printed"/>
+                <field name="x_ec_contact_email" placeholder="sales@northwind-demo.de"/>
+            </xpath>
+            <xpath expr="//field[@name='note']" position="before">
+                <field name="x_ec_intro"
+                       placeholder="Printed above the item table"/>
+                <field name="x_ec_comments"
+                       placeholder="Printed below the sales terms"/>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Subject, Customer RFQ, Customer RFQ Date and RFQ Reference come from
+         aw_sale_custom and are readonly there. They are stored, not related
+         and not linked to the CRM lead, so opening them in the view is safe.
+         priority 99: applied after the view that adds these fields. -->
+    <record id="view_order_form_ec_editable" model="ir.ui.view">
+        <field name="name">sale.order.form.ec.documents.editable</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='subject']" position="attributes">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='customer_rfq']" position="attributes">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='cus_rfq_date']" position="attributes">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='rfq_reference']" position="attributes">
+                <attribute name="readonly">0</attribute>
+                <!-- this is what prints as Doc. Nr. on the quotation -->
+                <attribute name="string">Quotation Nr.</attribute>
+            </xpath>
+            <!-- aw_sale_custom sets options="{'no_create': True, 'no_edit': True}"
+                 on these three, so the dropdowns cannot be filled from the
+                 quotation. Cleared here, so a value can be typed and created
+                 on the spot. -->
+            <xpath expr="//field[@name='delivery_time_id']" position="attributes">
+                <attribute name="options">{}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='packing_id']" position="attributes">
+                <attribute name="options">{}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='price_term_id']" position="attributes">
+                <attribute name="options">{}</attribute>
+                <!-- aw_sale_custom calls this field Price Term -->
+                <attribute name="string">Validity</attribute>
+            </xpath>
+
+            <!-- Order number: editable only while the order is a quotation,
+                 locked once confirmed. -->
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="readonly">state not in ('draft', 'sent')</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

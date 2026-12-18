@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="account_move_form_ec" model="ir.ui.view">
+        <field name="name">account.move.form.ec.documents</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Everything the printed invoice shows sits on one page, each
+                 field free text: empty means the company default, and if
+                 that is empty too, the standard wording. -->
+            <!-- Odoo keeps the invoice number readonly. Opened here while
+                 the invoice is a draft; once it is posted the number belongs
+                 to the journal sequence and stays locked. -->
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="readonly">state != 'draft'</attribute>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Printed Document" name="ec_printed"
+                      invisible="move_type not in ('out_invoice', 'out_refund')">
+                    <group>
+                        <group string="Header">
+                            <field name="x_ec_ref_nr"
+                                   placeholder="Empty: the invoice number is printed"/>
+                            <field name="x_ec_file_nr"/>
+                            <field name="x_ec_po_nr"/>
+                            <field name="x_ec_po_date"/>
+                            <field name="x_ec_customer_nr"
+                                   placeholder="Empty: the customer reference is printed"/>
+                            <field name="x_ec_attn" placeholder="Purchase Manager"/>
+                        </group>
+                        <group string="Sales contact">
+                            <field name="x_ec_contact_name" placeholder="Sales Manager"/>
+                            <field name="x_ec_contact_phone"
+                                   placeholder="Empty: the company default is printed"/>
+                            <field name="x_ec_contact_email" placeholder="sales@northwind-demo.de"/>
+                        </group>
+                        <group string="Terms">
+                            <field name="x_ec_mode_shipment" placeholder="By airfreight"/>
+                            <field name="x_ec_delivery_terms"
+                                   placeholder="Ex-works Hamburg. Empty: the Incoterm is printed"/>
+                            <field name="x_ec_packing" placeholder="Export worthy packing"/>
+                            <field name="x_ec_payment_terms"
+                                   placeholder="Empty: the payment term of the invoice is printed"/>
+                        </group>
+                    </group>
+                    <separator string="Shipping address"/>
+                    <field name="x_ec_ship_address" nolabel="1"
+                           placeholder="Printed under the customer address when filled. Press Enter for a new line."/>
+                    <separator string="Intro line"/>
+                    <!-- empty: the line is not printed at all -->
+                    <field name="x_ec_intro" nolabel="1"
+                           placeholder="We hereby invoice you for the following:    (empty: nothing is printed)"/>
+                    <separator string="Declaration (origin)"/>
+                    <!-- typed per invoice: the country of manufacture is not
+                         the same on every invoice. Empty: nothing is printed. -->
+                    <field name="x_ec_comments" nolabel="1"
+                           placeholder="We hereby declare that the mentioned merchandise is being manufactured in ......... and supplied by Northwind Industrial GmbH and no foreign parts have been used in these products. We hereby certify that the value and origin of the goods are authentic."/>
+                    <separator string="Bank details"/>
+                    <field name="x_ec_bank_details" nolabel="1"
+                           placeholder="Empty: the company default is printed"/>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>
